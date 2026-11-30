@@ -1739,7 +1739,7 @@ html[data-theme="dark"] #fixedExpenseDialog { --entry-category: #d5a2fc }
         <select id="filterCurrency" aria-label="Filtrar por moneda" onchange="render()"><option value="">Todas las monedas</option><option>PYG</option><option>BRL</option><option>USD</option></select>
         <select id="filterType" aria-label="Filtrar por tipo" onchange="changeTransactionView(this.value)"><option value="accounts">Cuentas</option><option value="all">Todos los movimientos</option><option value="expense">Gastos</option><option value="income">Ingresos</option><option value="transfer">Transferencias</option></select>
       </div>
-      <label id="txPeriodFilter" class="checkbox-line"><input id="allPeriods" type="checkbox" onchange="render()"> Mostrar transacciones de todos los meses</label>
+      <details id="expenseFilters" style="margin:10px 0"><summary>Filtrar gastos</summary><div style="display:grid;gap:8px;padding:10px 0"><label>Desde <input type="date" id="expenseFrom" onchange="render()"></label><label>Hasta <input type="date" id="expenseTo" onchange="render()"></label><select id="expenseStatus" onchange="render()"><option value="">Todos los estados</option><option value="paid">Pagados</option><option value="pending">Pendientes</option></select><select id="expenseCategory" onchange="render()"></select><select id="expenseKind" onchange="render()"><option value="">Todos los gastos</option><option value="fixed">Gastos fijos</option><option value="normal">Gastos normales</option></select><button type="button" class="btn secondary" onclick="for(const id of ['expenseFrom','expenseTo','expenseStatus','expenseCategory','expenseKind'])$(id).value='';render()">Limpiar filtros</button></div></details><label id="txPeriodFilter" class="checkbox-line"><input id="allPeriods" type="checkbox" onchange="render()"> Mostrar transacciones de todos los meses</label>
       <button id="txAccountDetails" type="button" class="btn secondary hidden" onclick="openHomeDetail('accounts')">Detalle de cuentas</button>
       <button type="button" class="btn secondary" onclick="$('pendingExpenseFiles').click()">Actualizar gastos pendientes</button>
       <input id="pendingExpenseFiles" type="file" accept=".json,application/json" multiple class="hidden" onchange="importarDespesasPendentes(event)">
@@ -1939,7 +1939,8 @@ const monthFormat = new Intl.DateTimeFormat('es-PY',{month:'long',year:'numeric'
 const overviewMonthFormat = new Intl.DateTimeFormat('es-PY',{month:'long'});
 const typeLabels = {income:'Ingreso',expense:'Gasto',transfer:'Transferencia',pending:'Pendientes'};
 const monthInput = $('month');
-monthInput.value = monthNow();
+monthInput.value = activeFinancialMonth();
+function activeFinancialMonth(){const m=monthNow(),d=today();return d>closingPeriod(m).end?adjacentMonth(m,1):periodForDate(d);}
 monthInput.onchange = render;
 
 function monthDate(month) {
@@ -2442,6 +2443,7 @@ function chartData(month,type,group,view,accountId='',includePending=false) {
   const label=group==='account'?a.name:categoryLabel(tx.category,tx.type)||'Sin categoría';
   if(!grouped.has(key))grouped.set(key,{key,label,amount:0,account:group==='account'?a:null});
   grouped.get(key).amount+=amount;
+ (grouped.get(key).transactions ||= []).push(tx);
   days.set(tx.date,(days.get(tx.date)||0)+amount);
  }
  const items=Array.from(grouped.values()).map((item,index)=>({...item,color:chartColor(item.label,index)}));
@@ -2506,7 +2508,7 @@ function renderExpenseCharts(month) {
  const items=sortedChartItems(data,$('chartSort').value||'desc');
  $('chartList').innerHTML=items.map(item=>{
   const icon=item.account?bankIcon(item.account):customCategoryIcon(item.key,type,entryIcon(/alimenta/.test(normalizeDetailText(item.label))?'categoryExpense':type==='income'?'categoryIncome':'category'));
-  return `<div class="chart-list-row"><span class="chart-list-icon" style="--segment:${item.color}">${icon}</span><span class="chart-list-label">${esc(item.label)}<small>Porcentaje</small></span><span class="chart-list-value ${type==='income'?'income':''}">${chartAmount(item.amount,data.currency)}<small>${(item.amount/data.total*100).toFixed(2)}%</small></span></div>`;
+  return `<details><summary class="chart-list-row" style="cursor:pointer"><span class="chart-list-icon" style="--segment:${item.color}">${icon}</span><span class="chart-list-label">${esc(item.label)}<small>Porcentaje</small></span><span class="chart-list-value ${type==='income'?'income':''}">${chartAmount(item.amount,data.currency)}<small>${(item.amount/data.total*100).toFixed(2)}%</small></span></summary>${renderTransactionRows([...item.transactions].sort((a,b)=>b.date.localeCompare(a.date)),type)}</details>`;
  }).join('');
 }
 
@@ -2572,7 +2574,7 @@ function closingPeriod(month) {
 function fixedProjection(month){
  const {start,end}=closingPeriod(month), rows=new Map();
  for(const a of db.accounts){if(!rows.has(a.currency))rows.set(a.currency,{balance:0,period:0,prior:0});rows.get(a.currency).balance+=balance(a,month)}
- for(const f of db.fixedExpenses){if(f.paidAt||!isClosingDate(f.dueDate))continue;const c=account(f.accountId)?.currency||f.currency;if(!rows.has(c))continue;let date=f.dueDate;while(date<=end){const paid=db.transactions.some(t=>t.fixedExpenseId===f.id&&t.fixedDueDate===date);if(!paid)rows.get(c)[date<start?'prior':'period']+=Number(f.amount)||0;if(f.repeat!=='monthly')break;const next=nextFixedDate(date,f.anchorDay||Number(f.dueDate.slice(-2)));if(next<=date)break;date=next;}}
+ for(const f of db.fixedExpenses){if(f.paidAt)continue;const c=account(f.accountId)?.currency||f.currency;if(!rows.has(c))continue;if(!f.dueDate){const m=f.pendingMonth||activeFinancialMonth();if(m<=month)rows.get(c)[m<month?'prior':'period']+=Number(f.amount)||0;continue;}let date=f.dueDate;while(date<=end){const paid=db.transactions.some(t=>t.fixedExpenseId===f.id&&t.fixedDueDate===date);if(!paid)rows.get(c)[date<start?'prior':'period']+=Number(f.amount)||0;if(f.repeat!=='monthly')break;const next=nextFixedDate(date,f.anchorDay||Number(f.dueDate.slice(-2)));if(next<=date)break;date=next;}}
  return `<div class="card" style="margin-top:12px"><h2>Proyección de saldo</h2><p class="note">${esc(start)} – ${esc(end)} · Saldo al cierre del período menos gastos fijos pendientes hasta el cierre, incluidos atrasos. No incluye ingresos futuros.</p>${[...rows].map(([c,r])=>`<div class="closing-currency"><h3>${esc(c)}</h3><dl class="closing-amounts"><div><dt>Saldo al cierre</dt><dd>${overviewAmount(r.balance,c)}</dd></div><div><dt>Gastos fijos del período</dt><dd class="red">${overviewAmount(r.period,c)}</dd></div><div><dt>Pendientes anteriores</dt><dd class="red">${overviewAmount(r.prior,c)}</dd></div><div><dt>Saldo proyectado</dt><dd class="${r.balance-r.period-r.prior<0?'red':'green'}">${overviewAmount(r.balance-r.period-r.prior,c)}</dd></div></dl></div>`).join('')}</div>`;
 }
 function renderMonthlyClosing(month,sorted) {
@@ -2719,7 +2721,7 @@ function renderTransactionMovement(t, fixedOptions=null) {
  const realized=isRealized(t);
  const id=esc(JSON.stringify(String(t.id)));
  const edit=type==='transfer'?'openTransfer':'openTransaction';
- const action=fixedOptions?.action||`${edit}(${id})`;
+ const action=fixedOptions?.action||(t.virtualFixed?`openFixedExpense(${id})`:`${edit}(${id})`);
  const status=fixedOptions?.status||(realized?'Realizado':'Pendiente');
 
  return `<button type="button" class="tx-movement" onclick="${action}">
@@ -2752,7 +2754,7 @@ function renderTransactionRows(rows,view) {
  const yesterday=yesterdayDate();
  return Array.from(groups,([date,items])=>{
   const day=date===now?'Hoy':date===yesterday?'Ayer':
-   isClosingDate(date)?txHeadingDate.format(new Date(date+'T12:00:00')):date;
+   isClosingDate(date)?txHeadingDate.format(new Date(date+'T12:00:00')):date||'Sin fecha';
   return `<section class="tx-day-group"><h2 class="tx-day">${esc(day)}</h2>${items.map(renderTransactionMovement).join('')}</section>`;
  }).join('');
 }
@@ -2782,6 +2784,10 @@ function renderTransactionPane(month,selectedMonth,sorted,currency,totals,overvi
  const oldView=page.dataset.view;
  const view=$('filterType').value||'accounts';
  const accountsView=view==='accounts';
+ $('expenseFilters').hidden=view!=='expense';
+ const cat=$('expenseCategory'),oldCat=cat.value;
+ cat.innerHTML=opt([['','Todas las categorías'],...db.categories.filter(c=>c.type==='expense').map(c=>[c.name,categoryLabel(c.name,'expense')])],oldCat);
+
  const currencyFilter=$('filterCurrency').value;
  const summaryCurrency=currencyFilter||currency;
  const monthly=summaryCurrency===currency?totals:monthlyTotals(month,summaryCurrency);
@@ -2813,9 +2819,11 @@ function renderTransactionPane(month,selectedMonth,sorted,currency,totals,overvi
   list.innerHTML=renderTxAccounts(accounts);
  }else{
   const allPeriods=$('allPeriods').checked;
-  const rows=sorted.filter(t=>(allPeriods||inPeriod(t.date,month))
+  const pendingFixed=view==='expense'?db.fixedExpenses.filter(f=>!f.paidAt).map(f=>({id:f.id,type:'expense',accountId:f.accountId,amount:f.amount,category:f.category,description:f.name,date:f.dueDate||'',realized:false,fixedExpenseId:f.id,virtualFixed:true,period:f.pendingMonth||activeFinancialMonth()})):[];
+  const rows=[...sorted,...pendingFixed].filter(t=>(allPeriods||(t.date?inPeriod(t.date,month):t.period===month))
    &&(!currencyFilter||account(t.accountId)?.currency===currencyFilter)
-   &&(view==='all'||view===t.type));
+   &&(view==='all'||view===t.type)
+   &&(view!=='expense'||((!$('expenseFrom').value||t.date&&t.date>=$('expenseFrom').value)&&(!$('expenseTo').value||t.date&&t.date<=$('expenseTo').value)&&(!$('expenseCategory').value||t.category===$('expenseCategory').value)&&(!$('expenseStatus').value||isRealized(t)===($('expenseStatus').value==='paid'))&&(!$('expenseKind').value||Boolean(t.fixedExpenseId)===($('expenseKind').value==='fixed'))))).sort((a,b)=>b.date.localeCompare(a.date));
   list.innerHTML=renderTransactionRows(rows,view);
  }
 
@@ -2944,7 +2952,7 @@ function renderPendingList(){
  $('pendingMonthText').textContent=overviewMonthFormat.format(monthDate(pendingMonth));
  $('pendingSummary').innerHTML=[false,true].map((received,i)=>{const totals=currencies.map(c=>[c,rows.filter(t=>Boolean(t.realized)===received&&(t.currency||account(t.accountId)?.currency)===c).reduce((n,t)=>n+Number(t.amount),0)]).filter(x=>x[1]);return `<div class="tx-summary-cell">${entryIcon(i?'wallet':'summaryLock')}<div><span>${received?'Total recibido':'Total pendiente'}</span><strong class="orange">${(totals.length?totals:[[selectedCurrency(),0]]).map(([c,n])=>esc(overviewAmount(n,c))).join('<br>')}</strong></div></div>`}).join('');
  const groups=new Map();for(const t of rows){if(!groups.has(t.date))groups.set(t.date,[]);groups.get(t.date).push(t)}
- $('pendingRows').innerHTML=Array.from(groups,([date,items])=>`<section class="tx-day-group"><h2 class="tx-day">${esc(date===today()?'Hoy':date===yesterdayDate()?'Ayer':txHeadingDate.format(new Date(date+'T12:00:00')))}</h2>${items.map(t=>`<button type="button" class="tx-movement" data-pending-id="${esc(t.id)}"><span class="tx-category-icon">${customCategoryIcon(t.category,'expense',entryIcon('category'))}</span><span class="tx-movement-description"><strong>${esc(t.description||categoryLabel(t.category,'expense'))}</strong><small>${esc(categoryLabel(t.category,'expense')+' | '+(account(t.accountId)?.name||'Cuenta eliminada'))}</small></span><span class="tx-movement-value"><strong class="orange">${esc(overviewAmount(t.amount,t.currency||account(t.accountId)?.currency||'PYG'))}</strong><span class="tx-movement-status${t.realized?'':' pending'}" title="${t.realized?'Recibido':'Pendiente'}">${entryIcon(t.realized?'statusCheck':'statusClock')}</span></span></button>`).join('')}</section>`).join('')||'<p class="pending-empty">No hay pendientes registrados en este mes.</p>';
+ $('pendingRows').innerHTML=Array.from(groups,([date,items])=>`<section class="tx-day-group"><h2 class="tx-day">${esc(date===today()?'Hoy':date===yesterdayDate()?'Ayer':date?txHeadingDate.format(new Date(date+'T12:00:00')):'Sin fecha')}</h2>${items.map(t=>`<button type="button" class="tx-movement" data-pending-id="${esc(t.id)}"><span class="tx-category-icon">${customCategoryIcon(t.category,'expense',entryIcon('category'))}</span><span class="tx-movement-description"><strong>${esc(t.description||categoryLabel(t.category,'expense'))}</strong><small>${esc(categoryLabel(t.category,'expense')+' | '+(account(t.accountId)?.name||'Cuenta eliminada'))}</small></span><span class="tx-movement-value"><strong class="orange">${esc(overviewAmount(t.amount,t.currency||account(t.accountId)?.currency||'PYG'))}</strong><span class="tx-movement-status${t.realized?'':' pending'}" title="${t.realized?'Recibido':'Pendiente'}">${entryIcon(t.realized?'statusCheck':'statusClock')}</span></span></button>`).join('')}</section>`).join('')||'<p class="pending-empty">No hay pendientes registrados en este mes.</p>';
  $('pendingRows').querySelectorAll('[data-pending-id]').forEach(b=>b.onclick=()=>{$('pendingList').close();openTransaction(b.dataset.pendingId,'pending')});
 }
 function quickAction(type) {
@@ -3429,7 +3437,7 @@ function budgetMoney(items,amountOf,currencyOf){
  const sums=new Map();for(const x of items){const c=currencyOf(x);if(!currencies.includes(c))continue;sums.set(c,(sums.get(c)||0)+Number(amountOf(x)||0))}
  return sums.size?[...sums].map(([c,n])=>overviewAmount(n,c)).join(' · '):'0 gs';
 }
-function fixedVisible(){const month=monthInput.value||monthNow();return db.fixedExpenses.filter(f=>!f.paidAt&&inPeriod(f.dueDate,month)).sort((a,b)=>a.dueDate.localeCompare(b.dueDate))}
+function fixedVisible(){const month=monthInput.value||monthNow();return db.fixedExpenses.filter(f=>!f.paidAt&&(f.dueDate?inPeriod(f.dueDate,month):(f.pendingMonth||activeFinancialMonth())===month)).sort((a,b)=>a.dueDate.localeCompare(b.dueDate))}
 function renderBudget(){
  const fixed=budgetView==='fixed',month=monthInput.value||monthNow();
  $('budgetViewText').textContent=fixed?'Gastos fijos':'Presupuesto semanal';
@@ -3437,7 +3445,7 @@ function renderBudget(){
  $('budgetHeading').textContent=fixed?'Gastos fijos del mes':'Límites semanales';$('budgetAdd').textContent=fixed?'+ Gasto fijo':'+ Límite';
  $('weeklyBudgetPane').hidden=fixed;$('fixedBudgetPane').hidden=!fixed;
  let cells;
- if(fixed){const list=fixedVisible(),late=list.filter(f=>f.dueDate<today());cells=[['Pendiente',budgetMoney(list,f=>f.amount,f=>account(f.accountId)?.currency)],['Vencido',budgetMoney(late,f=>f.amount,f=>account(f.accountId)?.currency)]]}
+ if(fixed){const list=fixedVisible(),late=list.filter(f=>f.dueDate&&f.dueDate<today());cells=[['Pendiente',budgetMoney(list,f=>f.amount,f=>account(f.accountId)?.currency)],['Vencido',budgetMoney(late,f=>f.amount,f=>account(f.accountId)?.currency)]]}
  else{const active=db.weeklyBudgets.filter(weeklyIsActive);cells=[['Límites en curso',String(active.length)],['Disponible',budgetMoney(active,weeklyRemaining,b=>b.currency)]]}
  $('budgetSummary').innerHTML=cells.map(([label,value])=>`<div class="tx-summary-cell"><div><span>${esc(label)}</span><strong>${esc(value)}</strong></div></div>`).join('');
  renderFixedExpenses();
@@ -3449,7 +3457,9 @@ function renderFixedExpenses(){
  const paid=db.transactions.filter(t=>t.fixedExpenseId&&isRealized(t));
  for(const t of paid){const date=t.fixedDueDate||t.date;if(date>=start&&date<=end)rows.push({date,t,paid:true});}
  for(const f of db.fixedExpenses){
-  if(f.paidAt||!isClosingDate(f.dueDate))continue;
+  if(f.paidAt)continue;
+  if(!f.dueDate){const m=f.pendingMonth||activeFinancialMonth();if(m<=month)(m<month?overdue:rows).push({date:'',f,t:{type:'expense',id:f.id,accountId:f.accountId,category:f.category,description:f.name,amount:f.amount,realized:false}});continue;}
+  if(!isClosingDate(f.dueDate))continue;
   let date=f.dueDate;
   while(date<=end){
    if(!paid.some(t=>t.fixedExpenseId===f.id&&t.fixedDueDate===date)){
@@ -3466,7 +3476,7 @@ function renderFixedExpenses(){
   for(const item of items){if(!groups.has(item.date))groups.set(item.date,[]);groups.get(item.date).push(item);}
   return [...groups].map(([date,items])=>`<section class="tx-day-group"><h2 class="tx-day">${esc(date===today()?'Hoy':date===yesterdayDate()?'Ayer':txHeadingDate.format(new Date(date+'T12:00:00')))}</h2>${items.map(({t,f,paid,date})=>{
    const id=esc(JSON.stringify(String(t.id)));
-   const status=paid?'Pagado':date<today()?'Vencido':'Pendiente';
+   const status=paid?'Pagado':date&&date<today()?'Vencido':'Pendiente';
    const movement=renderTransactionMovement(t,{action:paid?`openTransaction(${id})`:`openFixedExpense(${id})`,status});
    const actions=paid?'':`<div class="fixed-list-actions">${date===f.dueDate?`<button type="button" class="link-button" onclick="payFixedExpense(${id},${esc(JSON.stringify(date))})" ${account(f.accountId)?'':'disabled'}>Marcar como pagado</button>`:''}<button type="button" class="link-button" onclick="deleteFixedExpense(${id})">Eliminar</button></div>`;
    return `<div class="fixed-list-item">${movement}<small class="fixed-list-status">${status}</small>${actions}</div>`;
@@ -3479,7 +3489,7 @@ function openFixedExpense(id){
  const f=db.fixedExpenses.find(x=>x.id===id);if(f?.paidAt)return;
  const cats=db.categories.filter(c=>c.type==='expense').map(c=>c.name);if(f?.category&&!cats.includes(f.category))cats.push(f.category);if(!cats.length)cats.push('Outras despesas');
  $('fixedExpenseTitle').textContent=f?'Editar gasto fijo':'Nuevo gasto fijo';
- $('fixedExpenseFields').innerHTML=`<input id="fixedId" type="hidden" value="${esc(f?.id||'')}"><div class="entry-hero"><div class="entry-toolbar"><button type="button" class="entry-cancel" onclick="$('fixedExpenseDialog').close()">Cancelar</button><span class="entry-type">${f?'Editar gasto fijo':'Gasto fijo'}</span></div><label class="entry-value-label" for="fixedAmount">Importe</label><div class="entry-value-line"><div class="entry-amount"><input id="fixedAmount" type="number" inputmode="decimal" min="0.01" step="0.01" required placeholder="0" value="${esc(f?.amount??'')}"></div><span class="entry-currency" id="fixedCurrency"></span></div></div><div class="entry-sheet"><label class="entry-row">${entryIcon('date')}<span>Fecha a pagar</span><input id="fixedDate" type="date" required value="${esc(f?.dueDate||today())}"></label><label class="entry-row">${entryIcon('pencil')}<input id="fixedName" class="entry-description" required maxlength="100" placeholder="Descripción" value="${esc(f?.name||'')}"></label><label class="entry-row">${entryIcon('category')}<span>Categoría</span><select id="fixedCategory">${cats.map(c=>`<option value="${esc(c)}" ${c===f?.category?'selected':''}>${esc(categoryLabel(c,'expense'))}</option>`).join('')}</select></label><label class="entry-row">${entryIcon('account')}<span>Cuenta de pago</span><select id="fixedAccount" required>${db.accounts.map(a=>`<option value="${esc(a.id)}" ${a.id===f?.accountId?'selected':''}>${esc(a.name)} · ${esc(a.currency)}</option>`).join('')}</select></label><label class="entry-row">${entryIcon('date')}<span>Repetición</span><select id="fixedRepeat"><option value="monthly" ${f?.repeat!=='once'?'selected':''}>Cada mes</option><option value="once" ${f?.repeat==='once'?'selected':''}>Una sola vez</option></select></label><p class="note">El saldo solo se descontará al confirmar el pago.</p></div>`;
+ $('fixedExpenseFields').innerHTML=`<input id="fixedId" type="hidden" value="${esc(f?.id||'')}"><div class="entry-hero"><div class="entry-toolbar"><button type="button" class="entry-cancel" onclick="$('fixedExpenseDialog').close()">Cancelar</button><span class="entry-type">${f?'Editar gasto fijo':'Gasto fijo'}</span></div><label class="entry-value-label" for="fixedAmount">Importe</label><div class="entry-value-line"><div class="entry-amount"><input id="fixedAmount" type="number" inputmode="decimal" min="0.01" step="0.01" required placeholder="0" value="${esc(f?.amount??'')}"></div><span class="entry-currency" id="fixedCurrency"></span></div></div><div class="entry-sheet"><label class="entry-row">${entryIcon('date')}<span>Fecha a pagar (opcional)</span><input id="fixedDate" type="date" value="${esc(f?.dueDate||'')}"></label><label class="entry-row">${entryIcon('pencil')}<input id="fixedName" class="entry-description" required maxlength="100" placeholder="Descripción" value="${esc(f?.name||'')}"></label><label class="entry-row">${entryIcon('category')}<span>Categoría</span><select id="fixedCategory">${cats.map(c=>`<option value="${esc(c)}" ${c===f?.category?'selected':''}>${esc(categoryLabel(c,'expense'))}</option>`).join('')}</select></label><label class="entry-row">${entryIcon('account')}<span>Cuenta de pago</span><select id="fixedAccount" required>${db.accounts.map(a=>`<option value="${esc(a.id)}" ${a.id===f?.accountId?'selected':''}>${esc(a.name)} · ${esc(a.currency)}</option>`).join('')}</select></label><label class="entry-row">${entryIcon('date')}<span>Repetición</span><select id="fixedRepeat"><option value="monthly" ${f?.repeat!=='once'?'selected':''}>Cada mes</option><option value="once" ${f?.repeat==='once'?'selected':''}>Una sola vez</option></select></label><p class="note">El saldo solo se descontará al confirmar el pago.</p></div>`;
  const updateCurrency=()=>{$('fixedCurrency').textContent=account($('fixedAccount').value)?.currency||''};$('fixedAccount').addEventListener('change',updateCurrency);updateCurrency();
  $('fixedExpenseDialog').showModal();
 }
@@ -3487,8 +3497,8 @@ function commitFixedData(next){try{localStorage.setItem(KEY,JSON.stringify(next)
 function saveFixedExpense(e){
  e.preventDefault();const id=$('fixedId').value,existing=db.fixedExpenses.find(f=>f.id===id),a=account($('fixedAccount').value),amount=Number($('fixedAmount').value),date=$('fixedDate').value,name=$('fixedName').value.trim();
  if(id&&!existing){alert('Este gasto fijo ya no existe.');return}
- if(!a||!name||!Number.isFinite(amount)||amount<=0||!isClosingDate(date)){alert('Completa un nombre, cuenta, importe y fecha válidos.');return}
- const f={...existing,id:existing?.id||uid(),name,accountId:a.id,currency:a.currency,amount,category:$('fixedCategory').value,dueDate:date,repeat:$('fixedRepeat').value,anchorDay:existing?.dueDate===date?existing.anchorDay||Number(date.slice(-2)):Number(date.slice(-2))};
+ if(!a||!name||!Number.isFinite(amount)||amount<=0||(date&&!isClosingDate(date))){alert('Completa un nombre, cuenta e importe válidos.');return}
+ const f={...existing,id:existing?.id||uid(),name,accountId:a.id,currency:a.currency,amount,category:$('fixedCategory').value,dueDate:date,pendingMonth:date?null:(existing?.pendingMonth||monthInput.value||activeFinancialMonth()),repeat:$('fixedRepeat').value,anchorDay:existing?.dueDate===date?existing.anchorDay||Number(date.slice(-2)):Number(date.slice(-2))};
  const next={...db,fixedExpenses:existing?db.fixedExpenses.map(x=>x.id===id?f:x):[...db.fixedExpenses,f]};
  if(commitFixedData(next)){$('fixedExpenseDialog').close();toast('Gasto fijo guardado')}
 }
@@ -3497,11 +3507,11 @@ function nextFixedDate(date,day){const [y,m]=date.split('-').map(Number),first=n
 function payFixedExpense(id,dueDate){
  const f=db.fixedExpenses.find(x=>x.id===id);if(!f||f.paidAt||f.dueDate!==dueDate)return;
  const a=account(f.accountId);if(!a){alert('Selecciona una cuenta disponible antes de pagar.');return}
- const paymentId='fixed:'+id+':'+dueDate;
+ const paymentId='fixed:'+id+':'+(dueDate||f.pendingMonth||activeFinancialMonth());
  if(db.transactions.some(t=>t.id===paymentId)){alert('Este vencimiento ya tiene un pago registrado.');return}
  if(!confirm(`¿Confirmar el pago de ${overviewAmount(f.amount,a.currency)} por ${f.name}? Se descontará de ${a.name} y se registrará con fecha de hoy.`))return;
- const paidDate=today(),transaction={id:paymentId,type:'expense',accountId:a.id,amount:f.amount,date:paidDate,category:f.category,description:f.name,realized:true,created:new Date().toISOString(),fixedExpenseId:id,fixedDueDate:dueDate};
- const updated=f.repeat==='monthly'?{...f,dueDate:nextFixedDate(dueDate,f.anchorDay||Number(dueDate.slice(-2)))}:{...f,paidAt:paidDate};
+ const paidDate=today(),transaction={id:paymentId,type:'expense',accountId:a.id,amount:f.amount,date:paidDate,category:f.category,description:f.name,realized:true,created:new Date().toISOString(),fixedExpenseId:id,fixedDueDate:dueDate||paidDate};
+ const updated=f.repeat==='monthly'?(dueDate?{...f,dueDate:nextFixedDate(dueDate,f.anchorDay||Number(dueDate.slice(-2)))}:{...f,pendingMonth:adjacentMonth(f.pendingMonth||activeFinancialMonth(),1)}):{...f,paidAt:paidDate,dueDate:dueDate||paidDate};
  const next={...db,transactions:[...db.transactions,transaction],fixedExpenses:db.fixedExpenses.map(x=>x.id===id?updated:x)};
  if(commitFixedData(next))toast('Pago registrado en Gastos');
 }
