@@ -550,7 +550,7 @@ dialog::backdrop { background: rgba(18,10,29,.58) }
 .weekly-expense { font-size: 13px; padding-top: 8px; margin-top: 8px; border-top: 1px solid var(--line) }
 .weekly-expense .btn { display: block; margin: 3px 0 0 auto }
 #toast { display: none; position: fixed; z-index: 6; bottom: calc(var(--nav-height) + env(safe-area-inset-bottom) + 13px); left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100% - 24px); padding: 10px 14px; border-radius: 100px; background: var(--ink); color: var(--surface); font-size: 13px }
-#modal:is([data-kind="income"],[data-kind="expense"],[data-kind="pending"]) {
+#modal:is([data-kind="income"],[data-kind="expense"],[data-kind="pending"],[data-kind="transfer"]) {
   --entry-hero: #f34235;
   --entry-accent: #c2352a;
   --entry-cancel: #ffbcb4;
@@ -582,7 +582,7 @@ dialog::backdrop { background: rgba(18,10,29,.58) }
   --entry-cancel: #b5efb7;
   --entry-category: #8d39be;
 }
-html[data-theme="dark"] #modal:is([data-kind="income"],[data-kind="expense"],[data-kind="pending"]) {
+html[data-theme="dark"] #modal:is([data-kind="income"],[data-kind="expense"],[data-kind="pending"],[data-kind="transfer"]) {
   --entry-surface: var(--surface);
   --entry-ink: var(--ink);
   --entry-muted: var(--muted);
@@ -591,21 +591,21 @@ html[data-theme="dark"] #modal:is([data-kind="income"],[data-kind="expense"],[da
   --entry-category: #ff9ab1;
 }
 html[data-theme="dark"] #modal[data-kind="income"] { --entry-category: #d5a2fc }
-#modal:is([data-kind="income"],[data-kind="expense"],[data-kind="pending"]) > .dialog-header { display: none }
-#modal:is([data-kind="income"],[data-kind="expense"],[data-kind="pending"]) #form {
+#modal:is([data-kind="income"],[data-kind="expense"],[data-kind="pending"],[data-kind="transfer"]) > .dialog-header { display: none }
+#modal:is([data-kind="income"],[data-kind="expense"],[data-kind="pending"],[data-kind="transfer"]) #form {
   display: flex;
   flex-direction: column;
   min-height: 100%;
   padding: 0;
 }
-#modal:is([data-kind="income"],[data-kind="expense"],[data-kind="pending"]) #formFields { flex: 1 0 auto }
-#modal:is([data-kind="income"],[data-kind="expense"],[data-kind="pending"]) #form > .actions {
+#modal:is([data-kind="income"],[data-kind="expense"],[data-kind="pending"],[data-kind="transfer"]) #formFields { flex: 1 0 auto }
+#modal:is([data-kind="income"],[data-kind="expense"],[data-kind="pending"],[data-kind="transfer"]) #form > .actions {
   justify-content: center;
   margin: 0;
   padding: 4cqw 6.82cqw max(7.4dvh, calc(env(safe-area-inset-bottom) + 3cqw));
 }
-#modal:is([data-kind="income"],[data-kind="expense"],[data-kind="pending"]) #form > .actions > :not([type="submit"]) { display: none !important }
-#modal:is([data-kind="income"],[data-kind="expense"],[data-kind="pending"]) #form > .actions > [type="submit"] {
+#modal:is([data-kind="income"],[data-kind="expense"],[data-kind="pending"],[data-kind="transfer"]) #form > .actions > :not([type="submit"]) { display: none !important }
+#modal:is([data-kind="income"],[data-kind="expense"],[data-kind="pending"],[data-kind="transfer"]) #form > .actions > [type="submit"] {
   flex: 1 1 100%;
   min-height: max(40px, 9.09cqw);
   font-size: 3.64cqw;
@@ -815,7 +815,7 @@ html[data-theme="dark"] #modal[data-kind="income"] { --entry-category: #d5a2fc }
 .entry-details .actions { margin-bottom: 12px }
 .entry-capsule > span:first-child { display: grid; place-items: center; flex: none }
 .entry-capsule > span:first-child svg { width: 3.65cqw; height: 3.65cqw; color: var(--entry-choice) }
-#modal:is([data-kind="income"],[data-kind="expense"],[data-kind="pending"]) { overflow: auto }
+#modal:is([data-kind="income"],[data-kind="expense"],[data-kind="pending"],[data-kind="transfer"]) { overflow: auto }
 .closing-body > section + section { margin-top: 12px }
 .closing-dates { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px }
 .closing-dates input { min-width: 0; max-width: 100% }
@@ -1604,6 +1604,13 @@ html[data-theme="dark"] #fixedExpenseDialog { --entry-category: #d5a2fc }
 #fixedExpenseDialog .entry-toolbar .entry-type { display:flex; align-items:center; margin-left:24cqw; }
 #fixedExpenseDialog .entry-amount input { opacity:1; }
 #fixedExpenseDialog .entry-sheet .note { margin:16px 0; }
+
+#modal[data-kind="transfer"] { --entry-hero:#2588e5; --entry-accent:#1765b5; --entry-cancel:#83bdf4; --entry-category:#2588e5; }
+html[data-theme="dark"] #modal[data-kind="transfer"] { --entry-category:#83bdf4; }
+#modal[data-kind="transfer"] .transfer-fx { padding: 12px 0; border-bottom:1px solid var(--entry-divider); }
+#modal[data-kind="transfer"] .transfer-fx[hidden] { display:none!important; }
+#modal[data-kind="transfer"] .entry-type { justify-self:center; }
+#modal[data-kind="transfer"] .entry-capsule { width:max-content; max-width:100%; }
 </style></head><body>
 
 <main>
@@ -3230,9 +3237,11 @@ function openTransfer(id){
  if(db.accounts.length<2){toast('Primero registra dos cuentas');return}
  const t=db.transactions.find(x=>x.id===id)||{}, options=db.accounts.map(a=>[a.id,a.name+' · '+a.currency]);
  startModal(id?'Editar transferencia':'Nueva transferencia','transfer',id);
- $('formFields').innerHTML=select('Cuenta de origen','fAccount',options,t.accountId||db.accounts[0].id)+select('Cuenta de destino','fTo',options,t.toAccountId||db.accounts[1].id)+field('Importe enviado','fAmount','number',t.amount||'','min="0.01" step="any" required')+'<div id="fxFields">'+select('Método de conversión','fFxMode',[['received','Importe recibido manual'],['rate','Cotización manual']],'received')+field('Importe recibido','fReceived','number',t.receivedAmount??'','step="any" min="0"')+field('Cotización','fRate','number',t.exchangeRate??'','step="any" min="0"')+'<p class="note" id="fxHint"></p></div>'+field('Fecha','fDate','date',t.date||today(),'required')+select('Categoría','fCategory',[['Transferência','Transferencia'],...db.categories.filter(c=>c.type==='transfer'&&c.name!=='Transferência').map(c=>[c.name,(c.icon||'')+' '+c.name])],t.category||'Transferência')+field('Descripción','fDescription','text',t.description||'');
- for(const k of ['fAccount','fTo','fFxMode','fAmount','fReceived','fRate'])$(k).addEventListener('input',updateTransferFx);
- updateTransferFx();
+ const capsule=(key,label,opts,current)=>`<div class="entry-row">${entryIcon(key==='fCategory'?'category':'wallet')}<div><small>${label}</small><div class="entry-dropdown entry-capsule ${key==='fCategory'?'entry-category':'entry-account'}"><span id="${key}Icon"></span><span id="${key}Text"></span><select id="${key}" aria-label="${label}" required>${opt(opts,current)}</select></div></div>${entryIcon('right','entry-trailing')}</div>`;
+ $('formFields').innerHTML=`<div class="entry-hero"><div class="entry-toolbar"><button class="entry-cancel" type="button" onclick="$('modal').close()">Cancelar</button><div class="entry-dropdown entry-type">Transferencia</div></div><label class="entry-value-label" for="fAmount">Valor de la transferencia</label><div class="entry-value-line"><div class="entry-amount"><input id="fAmount" type="number" inputmode="decimal" min="0.01" step="any" required value="${esc(t.amount||'')}"><output id="entryAmountText"></output></div><div class="entry-currency"><span id="entryCurrencyText"></span></div></div></div><div class="entry-sheet"><div class="entry-row">${entryIcon('date')}<div class="entry-date-options"><button type="button" data-entry-date="today" onclick="chooseEntryDate('today')">Hoy</button><button type="button" data-entry-date="yesterday" onclick="chooseEntryDate('yesterday')">Ayer</button><button type="button" data-entry-date="other" onclick="chooseEntryDate('other')">Otros</button><input id="fDate" class="hidden" type="date" required value="${esc(t.date||today())}"></div></div><div class="entry-row">${entryIcon('pencil')}<input id="fDescription" class="entry-description" placeholder="Descripción" maxlength="100" value="${esc(t.description||'')}"></div>${capsule('fCategory','Categoría',[['Transferência','Transferencia'],...db.categories.filter(c=>c.type==='transfer'&&c.name!=='Transferência').map(c=>[c.name,c.name])],t.category||'Transferência')}${capsule('fAccount','Cuenta de origen',options,t.accountId||db.accounts[0].id)}${capsule('fTo','Cuenta de destino',options,t.toAccountId||db.accounts[1].id)}<div class="transfer-fx" id="fxFields">${select('Método de conversión','fFxMode',[['received','Importe recibido manual'],['rate','Cotización manual']],'received')}${field('Importe recibido','fReceived','number',t.receivedAmount??'','step="any" min="0"')}${field('Cotización','fRate','number',t.exchangeRate??'','step="any" min="0"')}<p class="note" id="fxHint"></p></div>${id?'<details class="entry-details"><summary>Más detalles</summary><button class="btn danger" type="button" onclick="deleteCurrent()">Eliminar transferencia</button></details>':''}</div>`;
+ function refresh(){for(const key of ['fAccount','fTo']){const a=account($(key).value);$(key+'Icon').innerHTML=a&&resolveBank(a)?bankIcon(a):entryIcon('cash');$(key+'Text').textContent=a?.name||'';} const c=account($('fAccount').value)?.currency||'PYG';$('entryCurrencyText').textContent=c;$('entryAmountText').textContent=overviewAmount(Number($('fAmount').value),c);$('fCategoryIcon').innerHTML=customCategoryIcon($('fCategory').value,'transfer','⇄');$('fCategoryText').textContent=categoryLabel($('fCategory').value,'transfer');updateTransferFx();}
+ for(const k of ['fAccount','fTo','fFxMode','fAmount','fReceived','fRate','fCategory']){$(k).addEventListener('input',refresh);$(k).addEventListener('change',refresh);}
+ $('fDate').onchange=()=>updateEntryDate();updateEntryDate();refresh();
 }
 function updateTransferFx(){
  const from=account($('fAccount').value)?.currency,to=account($('fTo').value)?.currency,cross=from!==to,manual=$('fFxMode').value==='rate';
