@@ -1822,7 +1822,7 @@ html[data-theme="dark"] #fixedExpenseDialog { --entry-category: #d5a2fc }
 </section>
 <section id="categorySettings" class="tab">
 <div class="screen-header"><button class="back" type="button" onclick="show('configuraciones')">‹</button><h1>Categorías</h1></div>
-<div class="screen-body"><div class="card"><div id="categories"></div></div><div class="card"><h2 id="categoryFormTitle">Nueva categoría</h2><label for="newCategory">Nombre</label><input id="newCategory" maxlength="80" placeholder="Ej.: Gimnasio"><label for="newCategoryType">Tipo</label><select id="newCategoryType"><option value="expense">Gasto</option><option value="income">Ingreso</option></select><label for="categoryIcon">Icono</label><input id="categoryIcon" type="text" value="🏷️" placeholder="Selecciona un emoji del teclado" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="text" style="font-size:24px" onfocus="this.select()"><small class="muted">Usa el botón de emojis del teclado de tu iPhone.</small><label for="categoryColor">Color</label><input id="categoryColor" type="color" value="#bf0008"><div class="actions"><button class="btn" onclick="addCategory()">Guardar</button><button class="btn secondary" onclick="resetCategoryEditor()">Cancelar</button></div></div></div></section>
+<div class="screen-body"><div class="card"><div id="categories"></div></div><div class="card"><h2 id="categoryFormTitle">Nueva categoría</h2><label for="newCategory">Nombre</label><input id="newCategory" maxlength="80" placeholder="Ej.: Gimnasio"><label for="newCategoryType">Tipo</label><select id="newCategoryType"><option value="expense">Gasto</option><option value="income">Ingreso</option><option value="transfer">Transferencia</option></select><label for="categoryIcon">Icono</label><input id="categoryIcon" type="text" value="🏷️" placeholder="Selecciona un emoji del teclado" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="text" style="font-size:24px" onfocus="this.select()"><small class="muted">Usa el botón de emojis del teclado de tu iPhone.</small><label for="categoryColor">Color</label><input id="categoryColor" type="color" value="#bf0008"><div class="actions"><button class="btn" onclick="addCategory()">Guardar</button><button class="btn secondary" onclick="resetCategoryEditor()">Cancelar</button></div></div></div></section>
 <section id="editarInicio" class="tab">
  <div class="screen-header"><button class="back" type="button" aria-label="Volver a Configuraciones" onclick="show('configuraciones')">‹</button><h1>Editar pantalla de inicio</h1></div>
  <div class="screen-body">
@@ -1898,7 +1898,7 @@ const isRealized = transaction => transaction.type==='transfer'||transaction.rea
 const KEY='minhas_financas_v1';const defaults={accounts:[],transactions:[],categories:[{name:'Salário',type:'income'},{name:'Atendimentos',type:'income'},{name:'Outras receitas',type:'income'},{name:'Alimentação',type:'expense'},{name:'Transporte',type:'expense'},{name:'Moradia',type:'expense'},{name:'Saúde',type:'expense'},{name:'Lazer',type:'expense'},{name:'Compras',type:'expense'},{name:'Outras despesas',type:'expense'}]};let db;try{db=JSON.parse(localStorage.getItem(KEY))||structuredClone(defaults)}catch{db=structuredClone(defaults)}if(!Array.isArray(db.weeklyBudgets))db.weeklyBudgets=[];if(!Array.isArray(db.fixedExpenses))db.fixedExpenses=[];let mode='',editing=null;const $=id=>document.getElementById(id),uid=()=>crypto.randomUUID?.()||String(Date.now()+Math.random()),today=()=>new Date().toLocaleDateString('en-CA'),monthNow=()=>today().slice(0,7),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),money=(n,c)=>new Intl.NumberFormat('pt-BR',{style:'currency',currency:c,maximumFractionDigits:c==='PYG'?0:2}).format(n||0),save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch{alert('No se pudo guardar. Comprueba el espacio de almacenamiento disponible.')}render()},toast=s=>{let t=$('toast');t.textContent=s;t.style.display='block';setTimeout(()=>t.style.display='none',2500)},account=id=>db.accounts.find(a=>a.id===id),balance=(a,month=monthInput.value||monthNow())=>Number(a.initial||0)+db.transactions.reduce((sum,t)=>{
  if(!isRealized(t)||t.date>closingPeriod(month).end)return sum;
  const debit=t.accountId===a.id ? (t.type==='income'?+t.amount:t.type==='expense'||t.type==='transfer'?-t.amount:0) : 0;
- const credit=t.toAccountId===a.id&&t.type==='transfer'?+t.amount:0;
+ const credit=t.toAccountId===a.id&&t.type==='transfer'?+(t.receivedAmount??t.amount):0;
  return sum+debit+credit;
 },0),currencies=['PYG','BRL','USD'];
 const categoryLabels = {
@@ -2334,7 +2334,7 @@ function detailMovementRow(t) {
    <span class="detail-name">${esc(title)}</span>
    <span class="detail-category">${esc(category)} <span aria-hidden="true">›</span></span>
   </button>
-  <div class="detail-transaction-value"><span class="detail-subtext">${esc(date)}</span><span class="detail-amount">${detailAmount(t.amount,a?.currency||destination?.currency||'PYG')}</span></div>
+  <div class="detail-transaction-value"><span class="detail-subtext">${esc(date)}</span><span class="detail-amount">${t.type==='transfer'?transferDisplay(t,detailAmount):detailAmount(t.amount,a?.currency||destination?.currency||'PYG')}</span></div>
   <button class="detail-button" type="button" aria-label="Editar ${esc(title)}" onclick="${edit}(${id})">${detailIcon('more')}</button>
  </article>`;
 }
@@ -2546,7 +2546,7 @@ function transactionRow(t,showType=false) {
  const symbol = t.type==='transfer'?'⇄':t.type==='income'?'↑':'↓';
  const sign = t.type==='transfer'?'':t.type==='income'?'+':'−';
  const id = esc(JSON.stringify(String(t.id)));
- return `<div class="row transaction-row"><span class="type-icon ${t.type}" style="${categoryStyle(t.category,t.type)}" aria-hidden="true">${customCategoryIcon(t.category,t.type,symbol)}</span><div class="transaction-text"><strong>${esc(label)}</strong>${t.favorite?'<span class="badge" aria-label="Favorito">♥</span>':''}${!isRealized(t)?'<span class="badge">Pendiente</span>':''}<div class="muted">${showType===true&&typeLabels[t.type]?typeLabels[t.type]+' · ':''}${esc(t.date)} · ${esc(a?.name||'Cuenta eliminada')}${t.description&&t.category?' · '+esc(categoryLabel(t.category,t.type)):''}</div></div><div class="right"><strong class="${t.type==='income'?'green':t.type==='expense'?'red':''}">${sign}${money(t.amount,currency)}</strong><button class="link-button" type="button" onclick="${edit}(${id})">Editar</button></div></div>`;
+ return `<div class="row transaction-row"><span class="type-icon ${t.type}" style="${categoryStyle(t.category,t.type)}" aria-hidden="true">${customCategoryIcon(t.category,t.type,symbol)}</span><div class="transaction-text"><strong>${esc(label)}</strong>${t.favorite?'<span class="badge" aria-label="Favorito">♥</span>':''}${!isRealized(t)?'<span class="badge">Pendiente</span>':''}<div class="muted">${showType===true&&typeLabels[t.type]?typeLabels[t.type]+' · ':''}${esc(t.date)} · ${esc(a?.name||'Cuenta eliminada')}${t.description&&t.category?' · '+esc(categoryLabel(t.category,t.type)):''}</div></div><div class="right"><strong class="${t.type==='income'?'green':t.type==='expense'?'red':''}">${sign}${t.type==='transfer'?transferDisplay(t):money(t.amount,currency)}</strong><button class="link-button" type="button" onclick="${edit}(${id})">Editar</button></div></div>`;
 }
 const closingDateFormat = new Intl.DateTimeFormat('es-PY',{dateStyle:'short',timeZone:'UTC'});
 
@@ -2712,7 +2712,7 @@ function renderTransactionMovement(t, fixedOptions=null) {
  const title=type==='transfer'?'Transferencia → '+(destination?.name||'Cuenta')
   :t.description||category||typeLabels[type];
  const name=a?.name||'Cuenta eliminada';
- const description=type==='transfer'||!category ? name : category+' | '+name;
+ const description=type==='transfer'?[name,category,t.description].filter(Boolean).join(' | '):!category?name:category+' | '+name;
  const categoryIcon=type==='income'?'categoryIncome':type==='expense'?
   (t.category==='Alimentação'||t.category==='Alimentación'?'categoryExpense':'category'):'wallet';
  const tone=type==='income'?'green':type==='expense'?'red':'';
@@ -2725,7 +2725,7 @@ function renderTransactionMovement(t, fixedOptions=null) {
  return `<button type="button" class="tx-movement" onclick="${action}">
   <span class="tx-category-icon ${type}" style="${categoryStyle(t.category,type)}">${customCategoryIcon(t.category,type,entryIcon(categoryIcon))}</span>
   <span class="tx-movement-description"><strong>${esc(title)}${t.favorite?' <span aria-label="Favorito">♥</span>':''}</strong><small>${esc(description)}</small></span>
-  <span class="tx-movement-value"><strong class="${tone}">${overviewAmount(t.amount,a?.currency||destination?.currency||'BRL')}</strong>
+  <span class="tx-movement-value"><strong class="${tone}">${type==='transfer'?transferDisplay(t,overviewAmount):overviewAmount(t.amount,a?.currency||destination?.currency||'BRL')}</strong>
    <span class="tx-movement-status${realized?'':' pending'}" title="${esc(status)}">
     <span class="sr-only">${esc(status)}</span>${entryIcon(realized?'statusCheck':'statusClock')}
    </span>
@@ -3225,7 +3225,25 @@ function saveEntry() {
  toast('Guardado correctamente');
 }
 
-function openTransfer(id){if(db.accounts.length<2){toast('Primero registra dos cuentas');return}let t=db.transactions.find(x=>x.id===id)||{};startModal(id?'Editar transferencia':'Nueva transferencia','transfer',id);$('formFields').innerHTML=select('Cuenta de origen','fAccount',db.accounts.map(a=>[a.id,a.name+' · '+a.currency]),t.accountId||db.accounts[0].id)+select('Cuenta de destino','fTo',db.accounts.map(a=>[a.id,a.name+' · '+a.currency]),t.toAccountId||db.accounts[1].id)+field('Importe','fAmount','number',t.amount||'','min="0.01" step="0.01" required')+field('Fecha','fDate','date',t.date||today(),'required')}
+function transferDisplay(t,formatter=money){const from=account(t.accountId)?.currency||'PYG',to=account(t.toAccountId)?.currency||from;return formatter(t.amount,from)+(from!==to?' → '+formatter(t.receivedAmount??t.amount,to):'')}
+function openTransfer(id){
+ if(db.accounts.length<2){toast('Primero registra dos cuentas');return}
+ const t=db.transactions.find(x=>x.id===id)||{}, options=db.accounts.map(a=>[a.id,a.name+' · '+a.currency]);
+ startModal(id?'Editar transferencia':'Nueva transferencia','transfer',id);
+ $('formFields').innerHTML=select('Cuenta de origen','fAccount',options,t.accountId||db.accounts[0].id)+select('Cuenta de destino','fTo',options,t.toAccountId||db.accounts[1].id)+field('Importe enviado','fAmount','number',t.amount||'','min="0.01" step="any" required')+'<div id="fxFields">'+select('Método de conversión','fFxMode',[['received','Importe recibido manual'],['rate','Cotización manual']],'received')+field('Importe recibido','fReceived','number',t.receivedAmount??'','step="any" min="0"')+field('Cotización','fRate','number',t.exchangeRate??'','step="any" min="0"')+'<p class="note" id="fxHint"></p></div>'+field('Fecha','fDate','date',t.date||today(),'required')+select('Categoría','fCategory',[['Transferência','Transferencia'],...db.categories.filter(c=>c.type==='transfer'&&c.name!=='Transferência').map(c=>[c.name,(c.icon||'')+' '+c.name])],t.category||'Transferência')+field('Descripción','fDescription','text',t.description||'');
+ for(const k of ['fAccount','fTo','fFxMode','fAmount','fReceived','fRate'])$(k).addEventListener('input',updateTransferFx);
+ updateTransferFx();
+}
+function updateTransferFx(){
+ const from=account($('fAccount').value)?.currency,to=account($('fTo').value)?.currency,cross=from!==to,manual=$('fFxMode').value==='rate';
+ $('fxFields').hidden=!cross;$('fReceived').disabled=!cross||manual;$('fRate').disabled=!cross||!manual;
+ $('fReceived').required=cross&&!manual;$('fRate').required=cross&&manual;
+ const amount=Number($('fAmount').value),rate=Number($('fRate').value),received=Number($('fReceived').value);
+ $('fxHint').textContent='1 '+from+' = '+to+' (unidades de destino por unidad de origen)';
+ if(!cross)return;
+ if(manual)$('fReceived').value=amount>0&&rate>0?Number((amount*rate).toFixed(to==='PYG'?0:2)):'';
+ else $('fRate').value=amount>0&&received>0?Number((received/amount).toPrecision(12)):'';
+}
 function saveForm(e){
  e.preventDefault();
  if(mode==='transaction'){saveEntry();return}
@@ -3243,10 +3261,12 @@ function saveForm(e){
   const amount=Number(value('fAmount')),accountId=value('fAccount'),toAccountId=value('fTo');
   if(!Number.isFinite(amount)||amount<=0)return alert('Ingresa un importe válido.');
   if(accountId===toAccountId)return alert('Selecciona cuentas distintas.');
-  if(account(accountId)?.currency!==account(toAccountId)?.currency)return alert('Las transferencias requieren cuentas de la misma moneda.');
+  const cross=account(accountId)?.currency!==account(toAccountId)?.currency;
+  const receivedAmount=cross?Number(value('fReceived')):amount;
+  if(!Number.isFinite(receivedAmount)||receivedAmount<=0)return alert('Ingresa un importe recibido válido.');
   const item={
    id:editing||uid(),type:'transfer',accountId,toAccountId,amount,date:value('fDate'),
-   category:'Transferência',description:'',
+   category:value('fCategory'),description:value('fDescription').trim(),receivedAmount,exchangeRate:receivedAmount/amount,
    created:db.transactions.find(t=>t.id===editing)?.created||new Date().toISOString()
   };
   if(editing)db.transactions=db.transactions.map(t=>t.id===editing?item:t);
