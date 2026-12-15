@@ -1623,7 +1623,26 @@ html[data-theme="dark"] #modal[data-kind="transfer"] { --entry-category:#83bdf4;
 #quickExpenseChoices strong,#quickExpenseChoices small{display:block}#quickExpenseChoices strong{font-size:15px;font-weight:500}#quickExpenseChoices small{font-size:12px;color:var(--muted,#888);margin-top:4px}
 .expense-picker-icon{flex:0 0 40px;height:40px;display:grid;place-items:center;border-radius:13px;font-size:23px}.expense-picker-icon.variable{color:#e74c55;background:#e74c551c}.expense-picker-icon.fixed{color:#a855d5;background:#a855d51c}.expense-picker-arrow{margin-left:auto;font-size:24px;color:var(--muted,#888)}
 #quickExpenseChoices .expense-picker-back{justify-content:center;font-size:14px;min-height:44px;color:var(--muted,#888)}
-</style></head><body>
+</style>
+<style id="mf-visual-fixes-20261215">
+/* Keep content below the native iOS status-bar transition area. */
+@media (display-mode: standalone) {
+  :root { --top-inset: calc(env(safe-area-inset-top, 0px) + 24px); }
+}
+#inicio .overview-header { background: var(--summary-surface); -webkit-backdrop-filter: none; backdrop-filter: none; filter: none; }
+/* Each selected pill fits its own grid cell, without overlapping neighbours. */
+nav { padding-inline: 5px; column-gap: 2px; }
+nav::before { content: none; }
+nav [data-tab] { min-width: 0; width: 100%; border-radius: 18px; }
+nav [data-tab].active { background: #b9b9b94d; }
+nav [data-tab]:active { transform: none; box-shadow: none; }
+/* Keep keyboard focus visible on the circular icon, not the rectangular button. */
+#quickMenu .quick-actions button { -webkit-tap-highlight-color: transparent; }
+#quickMenu .quick-actions button:focus { outline: none; }
+#quickMenu .quick-actions button:focus-visible span { box-shadow: 0 0 0 2px var(--accent); }
+@media (pointer: coarse) { #quickMenu .quick-actions button:focus-visible span { box-shadow: none; } }
+</style>
+</head><body>
 
 <main>
 <section id="inicio" class="tab active">
