@@ -2514,8 +2514,9 @@ function chartData(month,type,group,view,accountId='',includePending=false) {
   if(!Number.isFinite(amount)||amount<=0)continue;
   const key=group==='account'?a.id:tx.category||'';
   const label=group==='account'?a.name:categoryLabel(tx.category,tx.type)||'Sin categoría';
-  if(!grouped.has(key))grouped.set(key,{key,label,amount:0,account:group==='account'?a:null});
+  if(!grouped.has(key))grouped.set(key,{key,label,amount:0,account:group==='account'?a:null,transactions:[]});
   grouped.get(key).amount+=amount;
+  grouped.get(key).transactions.push(tx);
   days.set(tx.date,(days.get(tx.date)||0)+amount);
  }
  const items=Array.from(grouped.values()).map((item,index)=>({...item,color:chartColor(item.label,index)}));
@@ -2578,10 +2579,23 @@ function renderExpenseCharts(month) {
  $('chartMain').innerHTML=chartType==='donut'?donutChart(data):plotChart(data,month,chartType);
  renderQuoteNote($('chartQuote'),view==='TOTAL');
  const items=sortedChartItems(data,$('chartSort').value||'desc');
- $('chartList').innerHTML=items.map(item=>{
+ chartDetailItems=items; chartDetailCurrency=data.currency;
+ $('chartList').innerHTML=items.map((item,index)=>{
   const icon=item.account?bankIcon(item.account):customCategoryIcon(item.key,type,entryIcon(/alimenta/.test(normalizeDetailText(item.label))?'categoryExpense':type==='income'?'categoryIncome':'category'));
-  return `<div class="chart-list-row"><span class="chart-list-icon" style="--segment:${item.color}">${icon}</span><span class="chart-list-label">${esc(item.label)}<small>Porcentaje</small></span><span class="chart-list-value ${type==='income'?'income':''}">${chartAmount(item.amount,data.currency)}<small>${(item.amount/data.total*100).toFixed(2)}%</small></span></div>`;
+  return `<div class="chart-list-row" role="button" tabindex="0" onclick="openChartDetail(${index})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openChartDetail(${index})}"><span class="chart-list-icon" style="--segment:${item.color}">${icon}</span><span class="chart-list-label">${esc(item.label)}<small>Porcentaje</small></span><span class="chart-list-value ${type==='income'?'income':''}">${chartAmount(item.amount,data.currency)}<small>${(item.amount/data.total*100).toFixed(2)}%</small></span></div>`;
  }).join('');
+}
+
+let chartDetailItems=[], chartDetailCurrency='PYG';
+function openChartDetail(index){
+ const item=chartDetailItems[index]; if(!item)return;
+ $('chartDetailTitle').textContent=item.label;
+ $('chartDetailTotal').textContent=chartAmount(item.amount,chartDetailCurrency)+' · '+item.transactions.length+' movimientos';
+ $('chartDetailRows').innerHTML=[...item.transactions].sort((a,b)=>b.date.localeCompare(a.date)).map(t=>{
+ const a=account(t.accountId);
+ return `<div class="chart-detail-row"><div><strong>${esc(t.description||categoryLabel(t.category,t.type)||'Movimiento')}</strong><small>${esc(t.date)} · ${esc(categoryLabel(t.category,t.type)||'Sin categoría')} · ${esc(a?.name||'Cuenta eliminada')}${isRealized(t)?'':' · Pendiente'}</small></div><span class="${t.type==='income'?'green':'red'}">${esc(chartAmount(t.amount,a?.currency||chartDetailCurrency))}</span></div>`;
+ }).join('');
+ $('chartDetailDialog').showModal();
 }
 
 function categoryBreakdown(totals,currency) {
@@ -3660,4 +3674,9 @@ show('inicio');abrirDespesaDoAtalho();
  function start(){sw.register('./sw.js',{updateViaCache:'none'}).then(r=>{registration=r;check(true);}).catch(()=>{});}
  if(document.readyState==='complete')start();else window.addEventListener('load',start,{once:true});
 })();
-</script></body></html>
+</script><dialog id="chartDetailDialog" aria-labelledby="chartDetailTitle"><div class="chart-detail-head"><div><h2 id="chartDetailTitle"></h2><small id="chartDetailTotal"></small></div><button type="button" aria-label="Cerrar" onclick="$('chartDetailDialog').close()">✕</button></div><div id="chartDetailRows"></div></dialog>
+<style>
+.chart-list-row[role="button"]{cursor:pointer;-webkit-tap-highlight-color:transparent}
+#chartDetailDialog{width:min(92vw,480px);max-height:78dvh;box-sizing:border-box;border:0;border-radius:24px;padding:18px;background:var(--card,#fff);color:var(--text,#20202a);overflow:auto;box-shadow:0 12px 40px #0003}
+#chartDetailDialog::backdrop{background:#0006}.chart-detail-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}.chart-detail-head h2{margin:0 0 5px;font-size:20px}.chart-detail-head button{border:0;border-radius:50%;width:36px;height:36px;background:var(--soft,#eee);color:inherit;flex-shrink:0}.chart-detail-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0;border-top:1px solid #8883;font-size:14px}.chart-detail-row div{min-width:0;overflow-wrap:anywhere}.chart-detail-row small{display:block;opacity:.75;margin-top:5px}.chart-detail-row>span{white-space:nowrap}#chartDetailDialog button:focus{outline:none}
+</style></body></html>
