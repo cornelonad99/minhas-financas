@@ -1652,7 +1652,20 @@ nav [data-tab]:active { transform: none; box-shadow: none; }
 #monthPickerGrid button {background:rgba(128,128,128,.10);text-transform:capitalize}
 #monthPickerGrid button[aria-pressed="true"] {background:#5815d8;color:white}
 #monthChoiceDialog .month-choice-close {display:block;margin:12px auto 0;width:44px;font-size:24px}
-</style></head><body>
+</style><style id="mf-menu-focus-fix-20261215">
+/* Remove automatic focus rings from popup menu buttons on touch screens. */
+:is(#transactionViewDialog,#budgetViewDialog,#quickMenu,#monthChoiceDialog) button:focus,
+:is(#transactionViewDialog,#budgetViewDialog,#quickMenu,#monthChoiceDialog) button:focus-visible { outline: none !important; }
+@media (any-pointer: coarse) {
+  dialog button:focus, dialog button:focus-visible, nav button:focus, nav button:focus-visible { outline: none !important; }
+  #quickMenu .quick-actions button:focus-visible span { box-shadow: none !important; }
+}
+/* Retain a neutral keyboard focus indicator on non-touch devices. */
+@media (hover: hover) and (pointer: fine) {
+  :is(#transactionViewDialog,#budgetViewDialog,#quickMenu,#monthChoiceDialog) button:focus-visible { outline: 2px solid currentColor !important; outline-offset: 3px; }
+}
+</style>
+</head><body>
 
 <main>
 <section id="inicio" class="tab active">
