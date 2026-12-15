@@ -1642,7 +1642,17 @@ nav [data-tab]:active { transform: none; box-shadow: none; }
 #quickMenu .quick-actions button:focus-visible span { box-shadow: 0 0 0 2px var(--accent); }
 @media (pointer: coarse) { #quickMenu .quick-actions button:focus-visible span { box-shadow: none; } }
 </style>
-</head><body>
+<style>
+#monthChoiceDialog { width:min(88vw,360px); max-width:88vw; padding:20px; border:0; border-radius:24px; background:var(--card,#fff); color:inherit; box-sizing:border-box; }
+#monthChoiceDialog::backdrop {background:rgba(0,0,0,.32)}
+#monthChoiceDialog .month-choice-head {display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;font-size:20px}
+#monthChoiceDialog button {border:0;border-radius:12px;background:transparent;color:inherit;min-height:44px;font:inherit;cursor:pointer}
+#monthChoiceDialog .month-choice-head button {font-size:28px;width:44px}
+#monthPickerGrid {display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#monthPickerGrid button {background:rgba(128,128,128,.10);text-transform:capitalize}
+#monthPickerGrid button[aria-pressed="true"] {background:#5815d8;color:white}
+#monthChoiceDialog .month-choice-close {display:block;margin:12px auto 0;width:44px;font-size:24px}
+</style></head><body>
 
 <main>
 <section id="inicio" class="tab active">
@@ -1889,6 +1899,7 @@ nav [data-tab]:active { transform: none; box-shadow: none; }
     <div class="card"><h2>Acerca de</h2><p class="note">Aplicación personal gratuita. Si la instalas mediante HTTPS, funciona sin conexión después de abrirla por primera vez. No incluye sincronización, gestión de tarjetas de crédito ni conversión automática de monedas.</p></div>
   </div>
 </section>
+<dialog id="monthChoiceDialog" aria-label="Seleccionar mes"><div class="month-choice-head"><button type="button" aria-label="Año anterior" onclick="changePickerYear(-1)">‹</button><strong id="monthPickerYear"></strong><button type="button" aria-label="Año siguiente" onclick="changePickerYear(1)">›</button></div><div id="monthPickerGrid"></div><button type="button" class="month-choice-close" onclick="$('monthChoiceDialog').close()">×</button></dialog>
 <input id="month" type="month" class="month-picker" tabindex="-1" aria-label="Seleccionar mes">
 </main>
 <nav aria-label="Navegación principal">
@@ -1996,19 +2007,25 @@ function shiftMonth(offset) {
  monthInput.value = date.getFullYear()+'-'+String(date.getMonth()+1).padStart(2,'0');
  render();
 }
-function pickMonth() {
- try {
-  if (typeof monthInput.showPicker === 'function') {
-   monthInput.showPicker();
-   return;
-  }
- } catch {
-  // Some browsers restrict opening a native picker programmatically.
+let pickerYear;
+function drawMonthPicker() {
+ const selected=monthDate(monthInput.value || monthNow());
+ $('monthPickerYear').textContent=pickerYear;
+ $('monthPickerGrid').replaceChildren();
+ for(let i=0;i<12;i++) {
+  const b=document.createElement('button'); b.type='button';
+  b.textContent=new Intl.DateTimeFormat(document.documentElement.lang==='pt'?'pt-BR':'es',{month:'short'}).format(new Date(pickerYear,i,1));
+  b.setAttribute('aria-pressed',String(selected.getFullYear()===pickerYear&&selected.getMonth()===i));
+  b.onclick=()=>{monthInput.value=pickerYear+'-'+String(i+1).padStart(2,'0'); $('monthChoiceDialog').close(); render();};
+  $('monthPickerGrid').append(b);
  }
- monthInput.classList.add('visible');
- monthInput.focus();
 }
-monthInput.addEventListener('blur',()=>monthInput.classList.remove('visible'));
+function pickMonth() {
+ pickerYear=monthDate(monthInput.value || monthNow()).getFullYear();
+ drawMonthPicker();
+ $('monthChoiceDialog').showModal();
+}
+function changePickerYear(offset) {pickerYear+=offset; drawMonthPicker();}
 
 const guaraniOverviewFormat = new Intl.NumberFormat('es-PY',{maximumFractionDigits:0,useGrouping:'always'});
 const realOverviewFormat = new Intl.NumberFormat('en-US',{style:'currency',currency:'BRL',currencyDisplay:'narrowSymbol'});
