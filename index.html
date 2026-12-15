@@ -1611,8 +1611,6 @@ html[data-theme="dark"] #modal[data-kind="transfer"] { --entry-category:#83bdf4;
 #modal[data-kind="transfer"] .transfer-fx[hidden] { display:none!important; }
 #modal[data-kind="transfer"] .entry-type { justify-self:center; }
 #modal[data-kind="transfer"] .entry-capsule { width:max-content; max-width:100%; }
-</style><style id="v2-style">
-body,button,input,select,textarea{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif} .v2-tabs{display:flex;gap:6px;overflow-x:auto;padding:10px 14px;scrollbar-width:none;background:var(--surface);color:var(--text)} .v2-tabs button{flex:0 0 auto;border:0;border-radius:12px;background:transparent;color:inherit;padding:10px 12px;font-size:13px;white-space:nowrap} .v2-tabs button[aria-pressed=true]{background:#007aff;color:white} .v2-tabs [data-view=expense][aria-pressed=true]{background:#dc2626}.v2-tabs [data-view=income][aria-pressed=true]{background:#15803d}.v2-tabs [data-plan=fixed][aria-pressed=true]{background:#8054ca}.v2-filters{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}.v2-filters input,.v2-filters select{width:100%;min-width:0;font-size:14px}.v2-filters input[type=search]{grid-column:1/-1}.v2-note,.v2-period{font-size:12px;opacity:.8;padding:10px 4px}.v2-period{text-align:center}.v2-grabber{width:36px;height:4px;border-radius:8px;background:#999;margin:8px auto}.v2-quick-title{text-align:center;font-size:18px;margin:14px}.quick-fixed{background:#8054ca!important;color:#fff!important} #quickMenu{width:min(100%,480px);bottom:0;padding:14px 18px calc(16px + env(safe-area-inset-bottom));background:var(--surface);color:var(--text);border-radius:24px 24px 0 0;box-shadow:0 -10px 50px #0003} #quickMenu .quick-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px} #quickMenu .quick-actions button{min-height:56px;font-size:14px} .card{border-radius:16px;box-shadow:none} .chart-list-row[role=button]{cursor:pointer} #v2ChartDialog{width:min(94vw,560px);max-height:85dvh;overflow:auto;background:var(--surface);color:var(--text);border:0;border-radius:20px;padding:16px} #v2HomePlan .card{margin-bottom:10px} nav button span{font-size:10px} @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:0.01ms!important;transition-duration:0.01ms!important}}
 </style></head><body>
 
 <main>
@@ -1641,7 +1639,7 @@ body,button,input,select,textarea{font-family:-apple-system,BlinkMacSystemFont,'
       </div>
     </div>
   </div>
-  <div class="screen-body home-body"><div id="v2Period" class="v2-period"></div><section id="v2HomePlan"><div class="section-line"><h2>Planificación</h2><button class="link-button" onclick="show('presupuesto')">Ver todo ›</button></div><div id="v2HomeProjection"></div><div id="v2HomeWeekly"></div><div id="v2HomeDue"></div></section>
+  <div class="screen-body home-body">
     <section id="homeSectionSummary" class="home-summary" aria-labelledby="homeSummaryTitle">
       <div class="home-summary-header"><h2 id="homeSummaryTitle">Resumen</h2>
         <details class="home-summary-options">
@@ -1732,7 +1730,7 @@ body,button,input,select,textarea{font-family:-apple-system,BlinkMacSystemFont,'
   <header class="tx-header">
     <div class="tx-toolbar">
       <h1><button id="transactionViewButton" class="tx-view-button" type="button" aria-haspopup="dialog" onclick="$('transactionViewDialog').showModal()"><span id="transactionViewText">Cuentas</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 8 8 8 8-8"/></svg></button></h1>
-      <button id="transactionOptionsButton" class="options-button" type="button" aria-label="Opciones de transacciones" aria-expanded="false" aria-controls="transactionOptions" onclick="toggleTransactionOptions()"><span aria-hidden="true">⚲</span></button>
+      <button id="transactionOptionsButton" class="options-button" type="button" aria-label="Opciones de transacciones" aria-expanded="false" aria-controls="transactionOptions" onclick="toggleTransactionOptions()"><span aria-hidden="true">•••</span></button>
     </div>
     <div class="period tx-month">
       <button type="button" onclick="shiftMonth(-1)" aria-label="Mes anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m15 3-9 9 9 9"/></svg></button>
@@ -1740,11 +1738,10 @@ body,button,input,select,textarea{font-family:-apple-system,BlinkMacSystemFont,'
       <button type="button" onclick="shiftMonth(1)" aria-label="Mes siguiente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m9 3 9 9-9 9"/></svg></button>
     </div>
   </header>
-  <div class="v2-tabs" id="movementTabs"><button onclick="changeTransactionView('all')" data-view="all">Todos</button><button onclick="changeTransactionView('expense')" data-view="expense">Gastos</button><button onclick="changeTransactionView('income')" data-view="income">Ingresos</button><button onclick="changeTransactionView('transfer')" data-view="transfer">Transferencias</button><button onclick="openPendingList()">Pendientes</button></div>
   <div class="transaction-panel">
     <div id="transactionSummary" class="transaction-summary"></div>
     <p id="transactionFxQuote" class="fx-quote" role="status" hidden></p>
-    <div id="transactionOptions" class="transaction-options hidden"><div class="v2-filters"><input id="v2Search" type="search" placeholder="Buscar descripción" oninput="render()"><select id="v2Account" onchange="render()"></select><select id="v2Category" onchange="render()"></select><select id="v2Status" onchange="render()"><option value="">Todos los estados</option><option value="paid">Confirmado</option><option value="pending">Pendiente</option></select><select id="v2Fixed" onchange="render()"><option value="">Todos los gastos</option><option value="fixed">Gastos fijos</option><option value="variable">Variables</option></select><label>Desde<input id="v2From" type="date" onchange="render()"></label><label>Hasta<input id="v2To" type="date" onchange="render()"></label><button type="button" class="btn secondary" onclick="clearV2Filters()">Limpiar filtros</button></div>
+    <div id="transactionOptions" class="transaction-options hidden">
       <div class="filters">
         <select id="filterCurrency" aria-label="Filtrar por moneda" onchange="render()"><option value="">Todas las monedas</option><option>PYG</option><option>BRL</option><option>USD</option></select>
         <select id="filterType" aria-label="Filtrar por tipo" onchange="changeTransactionView(this.value)"><option value="accounts">Cuentas</option><option value="all">Todos los movimientos</option><option value="expense">Gastos</option><option value="income">Ingresos</option><option value="transfer">Transferencias</option></select>
@@ -1760,7 +1757,7 @@ body,button,input,select,textarea{font-family:-apple-system,BlinkMacSystemFont,'
     <div id="txAccountActions" class="tx-account-actions hidden">
       <button id="txOrderAccounts" class="link-button" type="button" aria-controls="transactions" aria-pressed="false" onclick="toggleAccountOrdering()">Reordenar</button>
     </div>
-    <div id="v2FilteredTotal" class="v2-note"></div><div id="transactions"></div>
+    <div id="transactions"></div>
   </div>
 </section>
 
@@ -1814,7 +1811,7 @@ body,button,input,select,textarea{font-family:-apple-system,BlinkMacSystemFont,'
       <button type="button" onclick="shiftMonth(1)" aria-label="Mes siguiente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m9 3 9 9-9 9"/></svg></button>
     </div>
   </header>
-  <div class="v2-tabs" id="planningTabs"><button data-plan="weekly" onclick="v2Plan('weekly')">Semanal</button><button data-plan="fixed" onclick="v2Plan('fixed')">Gastos fijos</button><button data-plan="projection" onclick="v2Plan('projection')">Proyección</button></div><div class="transaction-panel">
+  <div class="transaction-panel">
     <div id="budgetSummary" class="transaction-summary"></div>
     <div id="budgetOptions" class="transaction-options hidden"><button type="button" class="btn secondary" onclick="addBudgetItem()">Crear nuevo</button><p class="note">El control semanal es independiente de los saldos. Los gastos fijos se descuentan únicamente al confirmar su pago.</p></div>
     <div class="section-line budget-actions"><h2 id="budgetHeading">Límites semanales</h2><button id="budgetAdd" type="button" class="btn" onclick="addBudgetItem()">+ Límite</button></div>
@@ -1861,12 +1858,12 @@ body,button,input,select,textarea{font-family:-apple-system,BlinkMacSystemFont,'
     <div class="card"><h2>Acerca de</h2><p class="note">Aplicación personal gratuita. Si la instalas mediante HTTPS, funciona sin conexión después de abrirla por primera vez. No incluye sincronización, gestión de tarjetas de crédito ni conversión automática de monedas.</p></div>
   </div>
 </section>
-<dialog id="v2ChartDialog"><div class="section-line"><h2 id="v2ChartTitle">Detalles</h2><button class="btn secondary" onclick="$('v2ChartDialog').close()">Cerrar</button></div><div id="v2ChartRows"></div></dialog><input id="month" type="month" class="month-picker" tabindex="-1" aria-label="Seleccionar mes">
+<input id="month" type="month" class="month-picker" tabindex="-1" aria-label="Seleccionar mes">
 </main>
 <nav aria-label="Navegación principal">
-  <button type="button" data-tab="inicio"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span>Inicio</span></button><button type="button" data-tab="movimentos"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r=".8"/><circle cx="3.5" cy="12" r=".8"/><circle cx="3.5" cy="18" r=".8"/></svg><span>Movimientos</span></button>
+  <button type="button" data-tab="inicio"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span>principal</span></button><button type="button" data-tab="movimentos"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r=".8"/><circle cx="3.5" cy="12" r=".8"/><circle cx="3.5" cy="18" r=".8"/></svg><span>Transacciones</span></button>
   <button type="button" class="quick-button" aria-label="Nuevo movimiento" onclick="openMainAdd()"><span aria-hidden="true">+</span></button>
-  <button type="button" data-tab="presupuesto"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3v19m4-17h13l-2 4.5L21 14H8z"/></svg><span>Planificación</span></button><button type="button" data-tab="ajustes"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="4" cy="12" r="1.5" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><circle cx="20" cy="12" r="1.5" fill="currentColor"/></svg><span>Más</span></button>
+  <button type="button" data-tab="presupuesto"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3v19m4-17h13l-2 4.5L21 14H8z"/></svg><span>Presupuesto</span></button><button type="button" data-tab="ajustes"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="4" cy="12" r="1.5" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><circle cx="20" cy="12" r="1.5" fill="currentColor"/></svg><span>Más</span></button>
 </nav>
 <dialog id="transactionViewDialog" aria-label="Seleccionar vista de transacciones">
   <button type="button" onclick="closeTransactionView('expense')">Gastos</button>
@@ -1877,12 +1874,12 @@ body,button,input,select,textarea{font-family:-apple-system,BlinkMacSystemFont,'
 <dialog id="budgetViewDialog" aria-label="Seleccionar vista de presupuesto"><button type="button" onclick="closeBudgetView('weekly')">Presupuesto semanal</button><button type="button" onclick="closeBudgetView('fixed')">Gastos fijos</button><button type="button" onclick="closeBudgetView()">Cancelar</button></dialog>
 <dialog id="fixedExpenseDialog" class="weekly-dialog" aria-labelledby="fixedExpenseTitle"><form id="fixedExpenseForm"><h2 id="fixedExpenseTitle" hidden>Nuevo gasto fijo</h2><div id="fixedExpenseFields"></div><div class="actions"><button type="button" class="btn secondary" onclick="$('fixedExpenseDialog').close()">Cancelar</button><button type="submit" class="btn">Guardar</button></div></form></dialog>
 <dialog id="quickMenu" aria-label="Nuevo movimiento">
-  <div class="v2-grabber"></div><h2 class="v2-quick-title">Nuevo movimiento</h2><div class="quick-actions">
+  <div class="quick-actions">
     <button type="button" class="quick-transfer" onclick="quickAction('transfer')"><span aria-hidden="true">⇄</span>Transferencia</button>
     <button type="button" class="quick-income" onclick="quickAction('income')"><span aria-hidden="true">↑</span>Ingreso</button>
     <button type="button" class="quick-expense" onclick="quickAction('expense')"><span aria-hidden="true">↓</span>Gasto</button>
     <button type="button" class="quick-pending" onclick="quickAction('pending')"><span aria-hidden="true">−</span>Pendientes</button>
-  <button type="button" class="quick-fixed" onclick="quickAction('fixed')"><span>↻</span>Gasto fijo</button><button type="button" class="quick-fixed" onclick="quickAction('weekly')"><span>◷</span>Límite semanal</button></div>
+  </div>
   <button type="button" class="quick-close" aria-label="Cerrar" onclick="$('quickMenu').close()">×</button>
 </dialog>
 <dialog id="pendingList"><header class="pending-head"><div class="pending-toolbar"><button aria-label="Volver" onclick="$('pendingList').close()">‹</button><span class="pending-title">Pendientes</span><button aria-label="Cerrar" onclick="$('pendingList').close()">×</button></div><div class="pending-month"><button aria-label="Mes anterior" onclick="shiftPendingMonth(-1)">‹</button><span id="pendingMonthText"></span><button aria-label="Mes siguiente" onclick="shiftPendingMonth(1)">›</button></div></header><div class="pending-sheet"><div id="pendingSummary" class="transaction-summary"></div><div id="pendingRows"></div></div><footer class="pending-footer"><button aria-label="Nuevo pendiente" onclick="$('pendingList').close();openTransaction(undefined,'pending')">+</button></footer></dialog><div id="toast" role="status"></div>
@@ -2516,7 +2513,7 @@ function renderExpenseCharts(month) {
  const items=sortedChartItems(data,$('chartSort').value||'desc');
  $('chartList').innerHTML=items.map(item=>{
   const icon=item.account?bankIcon(item.account):customCategoryIcon(item.key,type,entryIcon(/alimenta/.test(normalizeDetailText(item.label))?'categoryExpense':type==='income'?'categoryIncome':'category'));
-  return `<div class="chart-list-row" role="button" tabindex="0" onclick="v2ChartDetail(this)" onkeydown="if(event.key==='Enter')v2ChartDetail(this)" data-key="${esc(item.key)}"><span class="chart-list-icon" style="--segment:${item.color}">${icon}</span><span class="chart-list-label">${esc(item.label)}<small>Porcentaje</small></span><span class="chart-list-value ${type==='income'?'income':''}">${chartAmount(item.amount,data.currency)}<small>${(item.amount/data.total*100).toFixed(2)}%</small></span></div>`;
+  return `<div class="chart-list-row"><span class="chart-list-icon" style="--segment:${item.color}">${icon}</span><span class="chart-list-label">${esc(item.label)}<small>Porcentaje</small></span><span class="chart-list-value ${type==='income'?'income':''}">${chartAmount(item.amount,data.currency)}<small>${(item.amount/data.total*100).toFixed(2)}%</small></span></div>`;
  }).join('');
 }
 
@@ -2792,10 +2789,6 @@ function renderTransactionPane(month,selectedMonth,sorted,currency,totals,overvi
  const oldView=page.dataset.view;
  const view=$('filterType').value||'accounts';
  const accountsView=view==='accounts';
-  $('v2FilteredTotal').hidden=accountsView;
-  document.querySelectorAll('#movementTabs [data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===view)));
-  v2Options('v2Account',[['','Todas las cuentas'],...db.accounts.map(a=>[a.id,a.name])]);
-  v2Options('v2Category',[['','Todas las categorías'],...new Set(db.categories.map(c=>c.name))].map(x=>Array.isArray(x)?x:[x,x]));
  const currencyFilter=$('filterCurrency').value;
  const summaryCurrency=currencyFilter||currency;
  const monthly=summaryCurrency===currency?totals:monthlyTotals(month,summaryCurrency);
@@ -2829,8 +2822,8 @@ function renderTransactionPane(month,selectedMonth,sorted,currency,totals,overvi
   const allPeriods=$('allPeriods').checked;
   const rows=sorted.filter(t=>(allPeriods||inPeriod(t.date,month))
    &&(!currencyFilter||account(t.accountId)?.currency===currencyFilter)
-   &&(view==='all'||view===t.type)&&v2Matches(t));
-  list.innerHTML=renderTransactionRows(rows,view); $('v2FilteredTotal').textContent=rows.length+' movimientos · ' + budgetMoney(rows.filter(t=>t.type!=='transfer'),t=> (t.type==='expense'?-1:1)*Number(t.amount),t=>account(t.accountId)?.currency);
+   &&(view==='all'||view===t.type));
+  list.innerHTML=renderTransactionRows(rows,view);
  }
 
  if(!page.classList.contains('active'))return;
@@ -2879,7 +2872,6 @@ function render() {
  renderHomeSections();
  const month = monthInput.value || monthNow();
  const selectedMonth = monthDate(month);
- renderV2Home(month);
  const monthWithYear = monthFormat.format(selectedMonth);
  document.querySelectorAll('.month-label').forEach(label=>label.textContent=monthWithYear);
  $('overviewMonthText').textContent = overviewMonthFormat.format(selectedMonth);
@@ -2964,9 +2956,7 @@ function renderPendingList(){
 }
 function quickAction(type) {
  $('quickMenu').close();
- if(type==='fixed') openFixedExpense();
-  else if(type==='weekly') openWeeklyLimit();
-  else if (type==='pending') openPendingList();
+ if (type==='pending') openPendingList();
  else if (type==='transfer') openTransfer();
  else openTransaction(undefined,type);
 }
@@ -3453,7 +3443,7 @@ function deleteWeeklyLimit(id){const b=db.weeklyBudgets.find(x=>x.id===id);if(!b
 
 // Presupuesto: límites independientes y vencimientos que requieren confirmar el pago.
 let budgetView='weekly';
-function openMainAdd(){$('quickMenu').showModal()}
+function openMainAdd(){if($('presupuesto').classList.contains('active'))addBudgetItem();else $('quickMenu').showModal()}
 function addBudgetItem(){budgetView==='fixed'?openFixedExpense():openWeeklyLimit()}
 function toggleBudgetOptions(){const el=$('budgetOptions');el.classList.toggle('hidden');$('budgetOptionsButton').setAttribute('aria-expanded',String(!el.classList.contains('hidden')))}
 function closeBudgetView(view){
@@ -3470,9 +3460,8 @@ function budgetMoney(items,amountOf,currencyOf){
 }
 function fixedVisible(){const month=monthInput.value||monthNow();return db.fixedExpenses.filter(f=>!f.paidAt&&inPeriod(f.dueDate,month)).sort((a,b)=>a.dueDate.localeCompare(b.dueDate))}
 function renderBudget(){
- const fixed=budgetView!=='weekly',month=monthInput.value||monthNow();
- $('budgetViewText').textContent=budgetView==='projection'?'Proyección':fixed?'Gastos fijos':'Presupuesto semanal';
- document.querySelectorAll('#planningTabs button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.plan===budgetView))); 
+ const fixed=budgetView==='fixed',month=monthInput.value||monthNow();
+ $('budgetViewText').textContent=fixed?'Gastos fijos':'Presupuesto semanal';
  $('budgetMonth').textContent=overviewMonthFormat.format(new Date(month+'-01T12:00:00'));
  $('budgetHeading').textContent=fixed?'Gastos fijos del mes':'Límites semanales';$('budgetAdd').textContent=fixed?'+ Gasto fijo':'+ Límite';
  $('weeklyBudgetPane').hidden=fixed;$('fixedBudgetPane').hidden=!fixed;
@@ -3481,7 +3470,6 @@ function renderBudget(){
  else{const active=db.weeklyBudgets.filter(weeklyIsActive);cells=[['Límites en curso',String(active.length)],['Disponible',budgetMoney(active,weeklyRemaining,b=>b.currency)]]}
  $('budgetSummary').innerHTML=cells.map(([label,value])=>`<div class="tx-summary-cell"><div><span>${esc(label)}</span><strong>${esc(value)}</strong></div></div>`).join('');
  renderFixedExpenses();
- if(budgetView==='projection'){$('fixedExpenses').innerHTML=fixedProjection(month);$('budgetHeading').textContent='Proyección de saldo';} $('budgetAdd').hidden=budgetView==='projection';
  
 }
 function renderFixedExpenses(){
@@ -3548,15 +3536,8 @@ function payFixedExpense(id,dueDate){
 }
 function deleteFixedExpense(id){const f=db.fixedExpenses.find(x=>x.id===id);if(!f||!confirm('¿Eliminar este gasto fijo y sus próximos vencimientos? Los pagos registrados se conservarán en Transacciones.'))return;if(commitFixedData({...db,fixedExpenses:db.fixedExpenses.filter(x=>x.id!==id)}))toast('Gasto fijo eliminado')}
 
-function v2Options(id,items){const el=$(id),old=el.value;el.innerHTML=opt(items,items.some(x=>x[0]===old)?old:'');}
-function clearV2Filters(){for(const id of ['v2Search','v2Account','v2Category','v2Status','v2Fixed','v2From','v2To'])$(id).value='';render()}
-function v2Matches(t){const val=id=>$(id).value;return (!val('v2Search')||normalizeDetailText([t.description,t.category,account(t.accountId)?.name].join(' ')).includes(normalizeDetailText(val('v2Search'))))&&(!val('v2Account')||t.accountId===val('v2Account')||t.toAccountId===val('v2Account'))&&(!val('v2Category')||t.category===val('v2Category'))&&(!val('v2Status')||(val('v2Status')==='paid')===isRealized(t))&&(!val('v2Fixed')||(val('v2Fixed')==='fixed')===!!t.fixedExpenseId)&&(!val('v2From')||t.date>=val('v2From'))&&(!val('v2To')||t.date<=val('v2To'));}
-function v2Plan(v){budgetView=v;renderBudget()}
-function renderV2Home(month){const p=closingPeriod(month);$('v2Period').textContent=p.start+' — '+p.end; $('v2HomeProjection').innerHTML=fixedProjection(month); const active=db.weeklyBudgets.filter(weeklyIsActive);$('v2HomeWeekly').innerHTML=active.length?'<div class="card"><h2>Presupuesto semanal</h2>'+active.map(b=>{const rem=weeklyRemaining(b),pct=Math.max(0,Math.min(100,(b.limit-rem)/b.limit*100));return `<p>${esc(weeklyName(b))} · ${money(rem,b.currency)} disponible</p><div class="weekly-track"><div class="weekly-fill" style="width:${pct}%"></div></div>`}).join('')+'</div>':'';const due=db.fixedExpenses.filter(f=>!f.paidAt&&f.dueDate&&f.dueDate<=p.end).sort((a,b)=>a.dueDate.localeCompare(b.dueDate)).slice(0,3);$('v2HomeDue').innerHTML=due.length?'<div class="card"><h2>Próximos pagos y atrasos</h2>'+due.map(f=>`<p>${esc(f.name)} · ${esc(f.dueDate)} · ${money(f.amount,account(f.accountId)?.currency||'PYG')}</p>`).join('')+'</div>':'';}
-function v2ChartDetail(el){const [type,group]=chartGroup.split('-'),key=el.dataset.key,view=$('chartCurrency').value,aid=$('chartAccount').value,month=monthInput.value;const rows=db.transactions.filter(t=>t.type===type&&inPeriod(t.date,month)&&($('chartPending').checked||isRealized(t))&&(!aid||t.accountId===aid)&&(view==='TOTAL'||account(t.accountId)?.currency===view)&&(group==='account'?t.accountId===key:(t.category||'')===key)).sort((a,b)=>b.date.localeCompare(a.date));$('v2ChartTitle').textContent=el.querySelector('.chart-list-label').firstChild.textContent;$('v2ChartRows').innerHTML=renderTransactionRows(rows,type);$('v2ChartDialog').showModal();}
 window.addEventListener('online',refreshRealQuote);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)void refreshRealQuote()});
-$('filterType').value='all';
-monthInput.value=periodForDate(today());
+$('filterType').value='accounts';
 show('inicio');abrirDespesaDoAtalho();if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 </script></body></html>
