@@ -3567,5 +3567,48 @@ function deleteFixedExpense(id){const f=db.fixedExpenses.find(x=>x.id===id);if(!
 window.addEventListener('online',refreshRealQuote);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)void refreshRealQuote()});
 $('filterType').value='accounts';
-show('inicio');abrirDespesaDoAtalho();if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+show('inicio');abrirDespesaDoAtalho();
+/* PWA update check: preserve financial data and avoid refreshing open forms. */
+(function(){
+ if(!('serviceWorker' in navigator))return;
+ const sw=navigator.serviceWorker;
+ const current=document.querySelector('meta[name="mf-content-version"]');
+ let registration=null,checking=false,lastCheck=0,pendingVersion=null,attempted=null;
+ function safeToReload(){return !document.hidden && !document.querySelector('dialog[open]') && !document.querySelector('input:focus,textarea:focus,select:focus,[contenteditable="true"]:focus');}
+ function applyUpdate(){
+   if(!pendingVersion || !safeToReload() || attempted===pendingVersion)return;
+   const guard='mf_last_reload_version';
+   try{if(sessionStorage.getItem(guard)===pendingVersion)return;sessionStorage.setItem(guard,pendingVersion);}catch(_){}
+   attempted=pendingVersion;
+   location.reload();
+ }
+ async function check(force){
+   if(document.hidden || !navigator.onLine || checking)return;
+   if(!force && Date.now()-lastCheck<5000){applyUpdate();return;}
+   checking=true;lastCheck=Date.now();
+   try{
+     if(registration)registration.update().catch(()=>{});
+     if(!sw.controller)return;
+     const url=new URL('index.html',location.href);
+     url.search='';url.hash='';url.searchParams.set('__mf_check',Date.now().toString(36));
+     const response=await fetch(url.href,{cache:'no-store'});
+     if(!response.ok || !(response.headers.get('content-type')||'').includes('application/json'))return;
+     const info=await response.json();
+     if(typeof info.version==='string' && /^[a-f0-9]{64}$/.test(info.version)){
+       pendingVersion=(!current || current.content!==info.version)?info.version:null;
+       if(!pendingVersion){try{sessionStorage.removeItem('mf_last_reload_version');}catch(_){}}
+       applyUpdate();
+     }
+   }catch(_){}finally{checking=false;}
+ }
+ sw.addEventListener('controllerchange',()=>{lastCheck=0;setTimeout(()=>check(true),300);});
+ window.addEventListener('pageshow',()=>check(false));
+ window.addEventListener('focus',()=>check(false));
+ window.addEventListener('online',()=>check(true));
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)check(true);});
+ document.addEventListener('close',()=>setTimeout(applyUpdate,200),true);
+ document.addEventListener('focusout',()=>setTimeout(applyUpdate,200));
+ function start(){sw.register('./sw.js',{updateViaCache:'none'}).then(r=>{registration=r;check(true);}).catch(()=>{});}
+ if(document.readyState==='complete')start();else window.addEventListener('load',start,{once:true});
+})();
 </script></body></html>
