@@ -1611,6 +1611,18 @@ html[data-theme="dark"] #modal[data-kind="transfer"] { --entry-category:#83bdf4;
 #modal[data-kind="transfer"] .transfer-fx[hidden] { display:none!important; }
 #modal[data-kind="transfer"] .entry-type { justify-self:center; }
 #modal[data-kind="transfer"] .entry-capsule { width:max-content; max-width:100%; }
+
+#quickMenu [hidden]{display:none!important}
+#quickExpenseChoices{background:var(--surface,#fff);color:var(--ink,#171717);border-radius:24px;padding:12px 16px 8px;box-shadow:0 12px 36px #0004;margin:0 6px;text-align:center}
+#quickExpenseChoices h2{margin:8px 0 4px;font-size:19px;font-weight:600}
+#quickExpenseChoices p{margin:0 0 14px;font-size:13px;color:var(--muted,#888)}
+.expense-picker-handle{height:4px;width:34px;background:var(--muted,#aaa);opacity:.5;border-radius:9px;margin:0 auto}
+#quickExpenseChoices button{width:100%;display:flex;align-items:center;gap:12px;text-align:left;color:inherit;background:transparent;border:0;border-radius:12px;padding:12px 4px;margin:0;cursor:pointer;min-height:58px}
+#quickExpenseChoices button+button{border-top:1px solid var(--line,#ddd)}
+#quickExpenseChoices button:active{opacity:.65;transform:scale(.98)}
+#quickExpenseChoices strong,#quickExpenseChoices small{display:block}#quickExpenseChoices strong{font-size:15px;font-weight:500}#quickExpenseChoices small{font-size:12px;color:var(--muted,#888);margin-top:4px}
+.expense-picker-icon{flex:0 0 40px;height:40px;display:grid;place-items:center;border-radius:13px;font-size:23px}.expense-picker-icon.variable{color:#e74c55;background:#e74c551c}.expense-picker-icon.fixed{color:#a855d5;background:#a855d51c}.expense-picker-arrow{margin-left:auto;font-size:24px;color:var(--muted,#888)}
+#quickExpenseChoices .expense-picker-back{justify-content:center;font-size:14px;min-height:44px;color:var(--muted,#888)}
 </style></head><body>
 
 <main>
@@ -1874,13 +1886,19 @@ html[data-theme="dark"] #modal[data-kind="transfer"] { --entry-category:#83bdf4;
 <dialog id="budgetViewDialog" aria-label="Seleccionar vista de presupuesto"><button type="button" onclick="closeBudgetView('weekly')">Presupuesto semanal</button><button type="button" onclick="closeBudgetView('fixed')">Gastos fijos</button><button type="button" onclick="closeBudgetView()">Cancelar</button></dialog>
 <dialog id="fixedExpenseDialog" class="weekly-dialog" aria-labelledby="fixedExpenseTitle"><form id="fixedExpenseForm"><h2 id="fixedExpenseTitle" hidden>Nuevo gasto fijo</h2><div id="fixedExpenseFields"></div><div class="actions"><button type="button" class="btn secondary" onclick="$('fixedExpenseDialog').close()">Cancelar</button><button type="submit" class="btn">Guardar</button></div></form></dialog>
 <dialog id="quickMenu" aria-label="Nuevo movimiento">
-  <div class="quick-actions">
+  <div class="quick-actions" id="quickOriginalActions">
     <button type="button" class="quick-transfer" onclick="quickAction('transfer')"><span aria-hidden="true">⇄</span>Transferencia</button>
     <button type="button" class="quick-income" onclick="quickAction('income')"><span aria-hidden="true">↑</span>Ingreso</button>
-    <button type="button" class="quick-expense" onclick="quickAction('expense')"><span aria-hidden="true">↓</span>Gasto</button>
+    <button type="button" class="quick-expense" onclick="selectExpenseKind()"><span aria-hidden="true">↓</span>Gasto</button>
     <button type="button" class="quick-pending" onclick="quickAction('pending')"><span aria-hidden="true">−</span>Pendientes</button>
   </div>
-  <button type="button" class="quick-close" aria-label="Cerrar" onclick="$('quickMenu').close()">×</button>
+  <div id="quickExpenseChoices" hidden>
+    <div class="expense-picker-handle"></div><h2>Tipo de gasto</h2><p>¿Qué deseas registrar?</p>
+    <button type="button" onclick="finishExpenseChoice(false)"><span class="expense-picker-icon variable">↓</span><span><strong>Gasto variable</strong><small>Compras y gastos cotidianos</small></span><span class="expense-picker-arrow">›</span></button>
+    <button type="button" onclick="finishExpenseChoice(true)"><span class="expense-picker-icon fixed">↻</span><span><strong>Gasto fijo</strong><small>Pagos programados y recurrentes</small></span><span class="expense-picker-arrow">›</span></button>
+    <button type="button" class="expense-picker-back" onclick="resetExpenseKind()">Volver</button>
+  </div>
+  <button id="quickOriginalClose" type="button" class="quick-close" aria-label="Cerrar" onclick="$('quickMenu').close()">×</button>
 </dialog>
 <dialog id="pendingList"><header class="pending-head"><div class="pending-toolbar"><button aria-label="Volver" onclick="$('pendingList').close()">‹</button><span class="pending-title">Pendientes</span><button aria-label="Cerrar" onclick="$('pendingList').close()">×</button></div><div class="pending-month"><button aria-label="Mes anterior" onclick="shiftPendingMonth(-1)">‹</button><span id="pendingMonthText"></span><button aria-label="Mes siguiente" onclick="shiftPendingMonth(1)">›</button></div></header><div class="pending-sheet"><div id="pendingSummary" class="transaction-summary"></div><div id="pendingRows"></div></div><footer class="pending-footer"><button aria-label="Nuevo pendiente" onclick="$('pendingList').close();openTransaction(undefined,'pending')">+</button></footer></dialog><div id="toast" role="status"></div>
 <dialog id="modal" aria-labelledby="modalTitle"><header class="dialog-header"><h2 id="modalTitle"></h2></header><form id="form" onsubmit="saveForm(event)"><div id="formFields"></div><div class="actions"><button type="submit" class="btn">Guardar</button><button type="button" class="btn secondary" onclick="$('modal').close()">Cancelar</button><button type="button" class="btn danger hidden" id="deleteBtn" onclick="deleteCurrent()">Eliminar</button></div></form></dialog>
@@ -2954,6 +2972,16 @@ function renderPendingList(){
  $('pendingRows').innerHTML=Array.from(groups,([date,items])=>`<section class="tx-day-group"><h2 class="tx-day">${esc(date===today()?'Hoy':date===yesterdayDate()?'Ayer':txHeadingDate.format(new Date(date+'T12:00:00')))}</h2>${items.map(t=>`<button type="button" class="tx-movement" data-pending-id="${esc(t.id)}"><span class="tx-category-icon">${customCategoryIcon(t.category,'expense',entryIcon('category'))}</span><span class="tx-movement-description"><strong>${esc(t.description||categoryLabel(t.category,'expense'))}</strong><small>${esc(categoryLabel(t.category,'expense')+' | '+(account(t.accountId)?.name||'Cuenta eliminada'))}</small></span><span class="tx-movement-value"><strong class="orange">${esc(overviewAmount(t.amount,t.currency||account(t.accountId)?.currency||'PYG'))}</strong><span class="tx-movement-status${t.realized?'':' pending'}" title="${t.realized?'Recibido':'Pendiente'}">${entryIcon(t.realized?'statusCheck':'statusClock')}</span></span></button>`).join('')}</section>`).join('')||'<p class="pending-empty">No hay pendientes registrados en este mes.</p>';
  $('pendingRows').querySelectorAll('[data-pending-id]').forEach(b=>b.onclick=()=>{$('pendingList').close();openTransaction(b.dataset.pendingId,'pending')});
 }
+function resetExpenseKind(){
+ $('quickOriginalActions').hidden=false; $('quickOriginalClose').hidden=false; $('quickExpenseChoices').hidden=true;
+}
+function selectExpenseKind(){
+ $('quickOriginalActions').hidden=true; $('quickOriginalClose').hidden=true; $('quickExpenseChoices').hidden=false;
+}
+function finishExpenseChoice(fixed){
+ $('quickMenu').close(); resetExpenseKind();
+ if(fixed) openFixedExpense(); else openTransaction(undefined,'expense');
+}
 function quickAction(type) {
  $('quickMenu').close();
  if (type==='pending') openPendingList();
@@ -3443,7 +3471,7 @@ function deleteWeeklyLimit(id){const b=db.weeklyBudgets.find(x=>x.id===id);if(!b
 
 // Presupuesto: límites independientes y vencimientos que requieren confirmar el pago.
 let budgetView='weekly';
-function openMainAdd(){if($('presupuesto').classList.contains('active'))addBudgetItem();else $('quickMenu').showModal()}
+function openMainAdd(){if($('presupuesto').classList.contains('active'))addBudgetItem();else {resetExpenseKind();$('quickMenu').showModal()}}
 function addBudgetItem(){budgetView==='fixed'?openFixedExpense():openWeeklyLimit()}
 function toggleBudgetOptions(){const el=$('budgetOptions');el.classList.toggle('hidden');$('budgetOptionsButton').setAttribute('aria-expanded',String(!el.classList.contains('hidden')))}
 function closeBudgetView(view){
