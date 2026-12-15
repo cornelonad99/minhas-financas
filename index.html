@@ -3043,7 +3043,7 @@ function selectExpenseKind(){
 }
 function finishExpenseChoice(fixed){
  $('quickMenu').close(); resetExpenseKind();
- if(fixed) openFixedExpense(); else openTransaction(undefined,'expense');
+ if(fixed){budgetView='fixed';show('presupuesto');} else openTransaction(undefined,'expense');
 }
 function quickAction(type) {
  $('quickMenu').close();
