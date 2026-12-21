@@ -1955,6 +1955,7 @@ html:has(#modal[open][data-kind="account"]){--top-surface:#5b13d0;background-col
       <button type="button" onclick="show('relatorios')"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V11m5 9V5m5 15v-7m5 7V8"/><path d="M2 21h20"/></svg><span>Informes mensuales</span><span aria-hidden="true">›</span></button>
       <button type="button" onclick="show('cierre')"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V11m5 9V5m5 15v-7m5 7V8"/><path d="M2 21h20"/></svg><span>Cierre mensual</span><span aria-hidden="true">›</span></button>
     </div>
+    <div class="card"><h2>Tema visual</h2><div class="theme-choice" aria-label="Diseño del app"><button type="button" data-skin-choice="default" onclick="setSkin('default')">Mis Finanzas</button><button type="button" data-skin-choice="pierre" onclick="setSkin('pierre')">Pierre</button></div><p class="note">Pierre: diseño oscuro con barra flotante y brillo de color. Siempre usa modo oscuro. «Mis Finanzas» es el diseño original.</p></div>
     <div class="card"><h2>Apariencia</h2><div class="theme-choice" aria-label="Tema del app"><button type="button" data-theme-choice="light" onclick="setTheme('light')">Claro</button><button type="button" data-theme-choice="dark" onclick="setTheme('dark')">Oscuro</button><button type="button" data-theme-choice="auto" onclick="setTheme('auto')">Automático</button></div><p id="themeStatus" class="note theme-status"></p></div>
 
     <div class="card"><h2>Copia de seguridad</h2><p class="note">Tus datos se guardan únicamente en este navegador y dispositivo. Haz copias de seguridad con frecuencia. Si borras los datos de Safari, cambias de dispositivo o eliminas el sitio, puedes perder tus registros.</p><div class="actions"><button class="btn" type="button" onclick="exportData()">Exportar copia</button><button class="btn secondary" type="button" onclick="$('importFile').click()">Restaurar copia</button></div><input id="importFile" type="file" accept="application/json,.json" class="hidden" onchange="importData(event)"></div>
@@ -1962,6 +1963,62 @@ html:has(#modal[open][data-kind="account"]){--top-surface:#5b13d0;background-col
   </div>
 </section>
 <dialog id="monthChoiceDialog" aria-label="Seleccionar mes"><div class="month-choice-head"><button type="button" aria-label="Año anterior" onclick="changePickerYear(-1)">‹</button><strong id="monthPickerYear"></strong><button type="button" aria-label="Año siguiente" onclick="changePickerYear(1)">›</button></div><div id="monthPickerGrid"></div><button type="button" class="month-choice-close" onclick="$('monthChoiceDialog').close()">×</button></dialog>
+<section id="pHome" class="tab p-page">
+  <div class="p-top">
+    <button type="button" class="p-avatar" onclick="show('ajustes')" aria-label="Perfil y más opciones"><img alt=""></button>
+    <span class="p-grow"></span>
+    <button type="button" class="p-round" id="pEye" onclick="toggleOverviewVisibility()" aria-label="Ocultar importes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+    <button type="button" class="p-pill-lime" onclick="pickMonth()"><span id="pMonth"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
+  </div>
+  <div class="p-chips" role="tablist">
+    <button type="button" data-ptab="cuentas" onclick="pSetTab('cuentas')">Cuentas</button>
+    <button type="button" data-ptab="gastos" onclick="pSetTab('gastos')">Gastos</button>
+    <button type="button" data-ptab="resumen" onclick="pSetTab('resumen')">Resumen</button>
+  </div>
+  <h1 id="pierreGreeting" class="p-greeting"></h1>
+  <div id="pHomeBody" class="p-stagger"></div>
+</section>
+<section id="pActivity" class="tab p-page">
+  <div class="p-top">
+    <button type="button" class="p-avatar" onclick="show('ajustes')" aria-label="Perfil y más opciones"><img alt=""></button>
+    <span class="p-grow"></span>
+    <button type="button" class="p-round p-lime" onclick="openMainAdd()" aria-label="Nuevo movimiento"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+  </div>
+  <h1 class="p-title">Movimientos</h1>
+  <div class="p-monthbar"><button type="button" onclick="shiftMonth(-1)" aria-label="Mes anterior">‹</button><button type="button" class="p-monthname" onclick="pickMonth()" id="pActMonth"></button><button type="button" onclick="shiftMonth(1)" aria-label="Mes siguiente">›</button></div>
+  <label class="p-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="pSearch" type="search" placeholder="Buscar" autocomplete="off" oninput="P.q=this.value;renderPierreActivity()"></label>
+  <div class="p-filters" id="pFilters">
+    <button type="button" data-pf="all" onclick="pSetFilter('all')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>Todos</button>
+    <button type="button" data-pf="income" onclick="pSetFilter('income')">Ingresos</button>
+    <button type="button" data-pf="expense" onclick="pSetFilter('expense')">Gastos</button>
+    <button type="button" data-pf="transfer" onclick="pSetFilter('transfer')">Transferencias</button>
+  </div>
+  <div id="pActList"></div>
+</section>
+<section id="pMore" class="tab p-page">
+  <div class="p-top"><button type="button" class="p-round" onclick="show('inicio')" aria-label="Volver"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button></div>
+  <div class="p-profile"><div class="p-avatar big"><img alt=""></div><h1>Balal</h1></div>
+  <div class="p-promo"><div class="p-promo-art"></div><h2>mis finanzas</h2><p>Tus cuentas, claras y en un solo lugar</p><button type="button" onclick="exportData()">Exportar copia <span>→</span></button></div>
+  <div class="p-tiles"><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M3 10h18"/></svg><b id="pCntAcc">0</b><small>Cuentas</small></div><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h13M7 12h13M7 17h13M3.5 7h.01M3.5 12h.01M3.5 17h.01"/></svg><b id="pCntTx">0</b><small>Movimientos</small></div></div>
+  <h3 class="p-sec">Tema visual</h3>
+  <div class="p-group"><div class="p-seg" aria-label="Diseño del app"><button type="button" data-skin-choice="default" onclick="setSkin('default')">Mis Finanzas</button><button type="button" data-skin-choice="pierre" onclick="setSkin('pierre')">Pierre</button></div></div>
+  <h3 class="p-sec">Personalización</h3>
+  <div class="p-group">
+    <button type="button" onclick="show('configuraciones')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></svg><span>Configuraciones</span><i>›</i></button>
+  </div>
+  <h3 class="p-sec">Cuenta</h3>
+  <div class="p-group">
+    <button type="button" onclick="show('contas')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M3 10h18"/></svg><span>Mis cuentas</span><i>›</i></button>
+    <button type="button" onclick="show('relatorios')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 20V11m5 9V5m5 15v-7m5 7V8"/></svg><span>Informes mensuales</span><i>›</i></button>
+    <button type="button" onclick="show('cierre')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 11h16"/></svg><span>Cierre mensual</span><i>›</i></button>
+  </div>
+  <h3 class="p-sec">Datos</h3>
+  <div class="p-group">
+    <button type="button" onclick="exportData()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m-4-4 4 4 4-4M5 20h14"/></svg><span>Exportar copia</span><i>›</i></button>
+    <button type="button" onclick="$('importFile').click()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V5m-4 4 4-4 4 4M5 20h14"/></svg><span>Restaurar copia</span><i>›</i></button>
+  </div>
+  <p class="p-ver">Tus datos se guardan solo en este dispositivo.<br>Mis Finanzas · tema Pierre</p>
+</section>
 <input id="month" type="month" class="month-picker" tabindex="-1" aria-label="Seleccionar mes">
 </main>
 <nav aria-label="Navegación principal">
@@ -1969,6 +2026,7 @@ html:has(#modal[open][data-kind="account"]){--top-surface:#5b13d0;background-col
   <button type="button" class="quick-button" aria-label="Nuevo movimiento" onclick="openMainAdd()"><span aria-hidden="true">+</span></button>
   <button type="button" data-tab="presupuesto"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3v19m4-17h13l-2 4.5L21 14H8z"/></svg><span>Presupuesto</span></button><button type="button" data-tab="ajustes"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="4" cy="12" r="1.5" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><circle cx="20" cy="12" r="1.5" fill="currentColor"/></svg><span>Más</span></button>
 </nav>
+<div id="pNav" aria-label="Navegación principal"><div class="p-pill"><button type="button" data-p="home" onclick="show('inicio')" aria-label="Inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg></button><button type="button" data-p="act" onclick="show('movimentos')" aria-label="Movimientos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v14m0 0-3-3m3 3 3-3M17 20V6m0 0-3 3m3-3 3 3"/></svg></button><button type="button" data-p="bud" onclick="show('presupuesto')" aria-label="Presupuesto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3v19m4-17h13l-2 4.5L21 14H8z"/></svg></button></div><button type="button" class="p-fab" onclick="openMainAdd()" aria-label="Nuevo movimiento"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div>
 <dialog id="transactionViewDialog" aria-label="Seleccionar vista de transacciones">
   <button type="button" onclick="closeTransactionView('expense')">Gastos</button>
   <button type="button" onclick="closeTransactionView('income')">Ingresos</button>
@@ -1996,7 +2054,7 @@ html:has(#modal[open][data-kind="account"]){--top-surface:#5b13d0;background-col
 <dialog id="modal" aria-labelledby="modalTitle"><header class="dialog-header"><h2 id="modalTitle"></h2></header><form id="form" onsubmit="saveForm(event)"><div id="formFields"></div><div class="actions"><button type="submit" class="btn">Guardar</button><button type="button" class="btn secondary" onclick="$('modal').close()">Cancelar</button><button type="button" class="btn danger hidden" id="deleteBtn" onclick="deleteCurrent()">Eliminar</button></div></form></dialog>
 <dialog id="weeklyDialog" class="weekly-dialog" aria-labelledby="weeklyDialogTitle"><form id="weeklyForm"><h2 id="weeklyDialogTitle">Nuevo límite semanal</h2><div id="weeklyFields"></div><div class="actions"><button type="button" class="btn secondary" onclick="document.getElementById('weeklyDialog').close()">Cancelar</button><button type="submit" class="btn">Guardar</button></div></form></dialog>
 <script>
-const THEME_KEY='minhas_financas_theme_v2';
+const THEME_KEY='minhas_financas_theme_v2';const SKIN_KEY='mf_skin';function setSkin(v){try{localStorage.setItem(SKIN_KEY,v)}catch{}applyTheme();paintGreeting();if(typeof show==='function')show('inicio')}function paintGreeting(){const g=document.getElementById('pierreGreeting');if(g){const h=new Date().getHours();g.textContent=(h<12?'Buenos días':h<19?'Buenas tardes':'Buenas noches')+', Balal'}document.querySelectorAll('[data-skin-choice]').forEach(x=>{const on=(localStorage.getItem(SKIN_KEY)==='pierre')===(x.dataset.skinChoice==='pierre');x.classList.toggle('selected',on);x.setAttribute('aria-pressed',String(on))})}
 const topColorMeta=document.querySelector('meta[name="theme-color"]');
 function syncTopColor() {
  const pendingOpen=document.querySelector('#pendingList[open], #modal[open][data-kind="pending"]');
@@ -2005,10 +2063,10 @@ function syncTopColor() {
  const color=pendingOpen?'#f28b24':getComputedStyle(document.documentElement).getPropertyValue('--top-surface').trim();
  if(color&&topColorMeta.content!==color)topColorMeta.content=color;
 }
-function applyTheme(){const choice=localStorage.getItem(THEME_KEY)||'auto';const dark=choice==='dark'||(choice==='auto'&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=dark?'dark':'light';syncTopColor();document.querySelectorAll('[data-theme-choice]').forEach(b=>{const selected=b.dataset.themeChoice===choice;b.classList.toggle('selected',selected);b.setAttribute('aria-pressed',String(selected))});const label=document.getElementById('themeStatus');if(label)label.textContent=choice==='auto'?'Sigue la apariencia del iPhone.':choice==='dark'?'Modo oscuro activado.':'Modo claro activado.'}
+function applyTheme(){const choice=localStorage.getItem(THEME_KEY)||'auto';const skinOn=localStorage.getItem(SKIN_KEY)==='pierre';document.documentElement.dataset.skin=skinOn?'pierre':'';const dark=skinOn||choice==='dark'||(choice==='auto'&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=dark?'dark':'light';syncTopColor();document.querySelectorAll('[data-theme-choice]').forEach(b=>{const selected=b.dataset.themeChoice===choice;b.classList.toggle('selected',selected);b.setAttribute('aria-pressed',String(selected))});const label=document.getElementById('themeStatus');if(label)label.textContent=choice==='auto'?'Sigue la apariencia del iPhone.':choice==='dark'?'Modo oscuro activado.':'Modo claro activado.'}
 function setTheme(value){try{localStorage.setItem(THEME_KEY,value)}catch{}applyTheme()}
 window.matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',applyTheme);
-applyTheme();
+applyTheme();paintGreeting();
 const pendingColorObserver = new MutationObserver(syncTopColor);
 for (const id of ['pendingList','modal']) pendingColorObserver.observe(document.getElementById(id), {attributes:true,attributeFilter:['open','data-kind']});
 const isRealized = transaction => transaction.type==='transfer'||transaction.realized!==false;
@@ -3043,10 +3101,12 @@ function render() {
  renderBudget();
  if($('cierre').classList.contains('active'))renderMonthlyClosing(isClosingDate(month+'-01')?month:monthNow(),sorted);
  void refreshRealQuote();
+ renderPierre();
 }
 $('overviewCurrency').onchange = render;
 
 function show(tab) {
+ if(pOn()&&P_ROUTE[tab])tab=P_ROUTE[tab];
  const previous=document.documentElement.dataset.section;
  if(previous!==tab)accountOrdering=false;
  document.documentElement.dataset.section=tab;
@@ -3720,6 +3780,115 @@ function deleteFixedExpense(id){const f=db.fixedExpenses.find(x=>x.id===id);if(!
 window.addEventListener('online',refreshRealQuote);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)void refreshRealQuote()});
 $('filterType').value='accounts';
+/* ===== Tema Pierre: pantallas propias (solo se muestran con el tema Pierre) ===== */
+const P={tab:'cuentas',filter:'all',q:''};
+const pOn=()=>{try{return localStorage.getItem(SKIN_KEY)==='pierre'}catch{return false}};
+const P_ROUTE={inicio:'pHome',movimentos:'pActivity',ajustes:'pMore'};
+function pHue(s){let h=7;for(const c of String(s))h=(h*37+c.charCodeAt(0))%360;return h}
+function pArt(seed,color){const h=pHue(seed),c1=color||`hsl(${h} 82% 56%)`,c2=`hsl(${(h+75)%360} 78% 48%)`;
+ return `background:radial-gradient(85% 75% at 18% 12%,${c1} 0%,transparent 62%),radial-gradient(70% 80% at 92% 88%,${c2} 0%,transparent 66%),#101013`}
+function pCap(s){return s.charAt(0).toUpperCase()+s.slice(1)}
+function pAmt(n,cur){return overviewAmountsHidden?'••••••':overviewAmount(n,cur)}
+function pSetTab(t){P.tab=t;renderPierre()}
+function pSetFilter(f){P.filter=f;renderPierreActivity()}
+function pCycleCur(){const s=$('overviewCurrency'),o=[...s.options].map(x=>x.value),i=o.indexOf(s.value);s.value=o[(i+1)%o.length];render()}
+function pAccIcon(a){return resolveBank(a)?bankIcon(a):'<svg class="wallet-icon" viewBox="0 0 90 90" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="17" width="86" height="56" rx="12"/><path d="M45 27v35m9-26H42a5 5 0 0 0 0 10h6a5 5 0 0 1 0 10H35"/></svg>'}
+function pRow(t){
+ const a=account(t.accountId),cur=a?.currency||'PYG',isT=t.type==='transfer';
+ const label=isT?'Transferencia → '+(account(t.toAccountId)?.name||'Cuenta'):t.description||categoryLabel(t.category,t.type)||typeLabels[t.type];
+ const sym=isT?'⇄':t.type==='income'?'↑':'↓',sign=isT?'':t.type==='income'?'+':'−';
+ const id=esc(JSON.stringify(String(t.id)));
+ const ds=new Intl.DateTimeFormat('es',{day:'numeric',month:'short'}).format(new Date(t.date+'T12:00:00')).replace('.','');
+ const sub=[ds,categoryLabel(t.category,t.type),a?.name].filter(Boolean).join(' • ');
+ return `<button type="button" class="p-row" onclick="${isT?'openTransfer':'openTransaction'}(${id})"><span class="p-ico ${t.type}" style="${categoryStyle(t.category,t.type)}">${customCategoryIcon(t.category,t.type,sym)}</span><span class="p-rt"><b>${esc(label)}</b><small>${esc(sub)}</small></span><span class="p-amt ${t.type}">${overviewAmountsHidden?'••••':sign+overviewAmount(t.amount,cur)}</span></button>`}
+function renderPierre(){
+ if(!pOn())return;
+ try{
+ const month=monthInput.value||monthNow(),mdate=monthDate(month);
+ const mname=pCap(overviewMonthFormat.format(mdate));
+ $('pMonth').textContent=mname;$('pActMonth').textContent=pCap(monthFormat.format(mdate));
+ const src=document.querySelector('.overview-currency img')?.src;
+ if(src)document.querySelectorAll('#pHome .p-avatar img,#pActivity .p-avatar img,#pMore .p-avatar img').forEach(i=>i.src=src);
+ $('pEye').classList.toggle('on',overviewAmountsHidden);
+ document.querySelectorAll('[data-ptab]').forEach(b=>b.classList.toggle('on',b.dataset.ptab===P.tab));
+ const view=selectedBalanceView(),all=view==='TOTAL',cur=selectedCurrency();
+ const totals=monthlyTotals(month,cur),ov=all?consolidatedTotals(month,totals):totals;
+ const accs=visibleOrderedAccounts(),viewName=(balanceViews.find(v=>v[0]===view)||[,'Saldo total'])[1];
+ const caption=ov.partial?'Saldo total parcial':all?'Saldo total':'Saldo en '+viewName.toLowerCase();
+ const stack=accs.slice(0,3).map(a=>`<span class="p-stk">${pAccIcon(a)}</span>`).join('');
+ const sorted=[...db.transactions].sort((x,y)=>y.date.localeCompare(x.date)||(y.created||'').localeCompare(x.created||''));
+ const recent=sorted.filter(t=>inPeriod(t.date,month));
+ const cats=new Map();for(const t of ov.expenses||[]){cats.set(t.category,(cats.get(t.category)||0)+t.amount)}
+ const catList=[...cats].sort((x,y)=>y[1]-x[1]);
+ const catCard=([n,v])=>{const col=categoryRecord(n,'expense')?.color;return `<button type="button" class="p-cat" style="${pArt(n,/^#[0-9a-f]{6}$/i.test(col||'')?col:'')}" onclick="openExpenseCharts()"><span class="p-cat-ico">${customCategoryIcon(n,'expense','↓')}</span><span class="p-cat-t"><b>${esc(categoryLabel(n,'expense'))}</b><small>${pAmt(v,cur)}</small></span></button>`};
+ const head=(t,fn)=>`<div class="p-sec-head"><h2>${t}</h2>${fn?`<button type="button" onclick="${fn}" aria-label="Ver más">›</button>`:''}</div>`;
+ const flow=`<div class="p-flow"><span class="in"><i>↑</i>${pAmt(ov.income,cur)}</span><span class="out"><i>↓</i>${pAmt(ov.expense,cur)}</span></div>`;
+ let h='';
+ if(P.tab==='cuentas'){
+  h+=`<div class="p-hero"><div class="p-hero-top"><div class="p-stack">${stack}</div><button type="button" class="p-cur" onclick="pCycleCur()">${esc(viewName)} <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button></div><p class="p-hero-l">${caption}</p><div class="p-hero-v">${ov.converted&&!overviewAmountsHidden?'≈ ':''}${pAmt(ov.balance,cur)}</div>${flow}<button type="button" class="p-cta" onclick="openMainAdd()">Nuevo movimiento</button></div>`;
+  h+=head('Cuentas',"show('contas')");
+  h+=`<div class="p-rail">${accs.map(a=>`<div class="p-acc"><div class="p-acc-art" style="${pArt(a.name)}">${pAccIcon(a)}</div><div class="p-acc-foot"><span><b>${esc(a.name)}</b><small>${pAmt(balance(a),a.currency)}</small></span><button type="button" onclick="openAccountMovements(${esc(JSON.stringify(String(a.id)))})">Ver</button></div></div>`).join('')}<button type="button" class="p-acc add" onclick="openAccount()"><span>+</span><b>Añadir cuenta</b></button></div>`;
+  if(catList.length){h+=head('Gastos por categoría','openExpenseCharts()');h+=`<div class="p-rail">${catList.slice(0,8).map(catCard).join('')}</div>`}
+  h+=head('Últimos movimientos',"show('movimentos')");
+  h+=`<div class="p-list">${recent.slice(0,5).map(pRow).join('')||'<div class="p-empty">Aún no hay movimientos.</div>'}</div>`;
+ }else if(P.tab==='gastos'){
+  h+=`<div class="p-hero"><p class="p-hero-l">Gastos de ${esc(mname.toLowerCase())}</p><div class="p-hero-v">${pAmt(ov.expense,cur)}</div>${flow}<button type="button" class="p-cta" onclick="openExpenseCharts()">Ver gráficos</button></div>`;
+  h+=head('Por categoría','openExpenseCharts()');
+  h+=catList.length?`<div class="p-grid">${catList.map(catCard).join('')}</div>`:'<div class="p-empty">Aún no hay gastos este mes.</div>';
+ }else{
+  const tile=(k,t,v,ic)=>`<button type="button" class="p-tile" onclick="openHomeDetail('${k}')"><span class="p-tile-i ${k}">${ic}</span><b>${v}</b><small>${t}</small></button>`;
+  h+=`<div class="p-tiles2">${tile('accounts','Cuentas',pAmt(ov.balance,cur),'▣')}${tile('balance','Balance',pAmt(ov.income-ov.expense,cur),'⇅')}${tile('income','Ingresos',pAmt(ov.income,cur),'↑')}${tile('expense','Gastos',pAmt(ov.expense,cur),'↓')}</div>`;
+  h+=head('Últimos movimientos',"show('movimentos')");
+  h+=`<div class="p-list">${recent.slice(0,6).map(pRow).join('')||'<div class="p-empty">Aún no hay movimientos.</div>'}</div>`;
+ }
+ $('pHomeBody').innerHTML=h;
+ $('pCntAcc').textContent=db.accounts.length;$('pCntTx').textContent=db.transactions.length;
+ renderPierreActivity();
+ }catch(e){console.error('Pierre',e)}
+}
+function renderPierreActivity(){
+ if(!pOn()||!$('pActList'))return;
+ const month=monthInput.value||monthNow(),q=P.q.trim().toLowerCase();
+ document.querySelectorAll('[data-pf]').forEach(b=>b.classList.toggle('on',b.dataset.pf===P.filter));
+ let rows=db.transactions.filter(t=>inPeriod(t.date,month)&&(P.filter==='all'||t.type===P.filter));
+ if(q)rows=rows.filter(t=>[t.description,t.category,categoryLabel(t.category,t.type),account(t.accountId)?.name,String(t.amount)].join(' ').toLowerCase().includes(q));
+ rows.sort((x,y)=>y.date.localeCompare(x.date)||(y.created||'').localeCompare(x.created||''));
+ const groups=new Map();for(const t of rows){if(!groups.has(t.date))groups.set(t.date,[]);groups.get(t.date).push(t)}
+ const fmt=new Intl.DateTimeFormat('es',{weekday:'long',day:'numeric',month:'long'});
+ $('pActList').innerHTML=rows.length?[...groups].map(([d,list])=>`<div class="p-day"><h3>${pCap(fmt.format(new Date(d+'T12:00:00')))}</h3><div class="p-list">${list.map(pRow).join('')}</div></div>`).join(''):'<div class="p-empty">Sin movimientos.</div>';
+}
+
+
+// Registra el gasto directamente (sin pasar por el formulario) cuando el enlace viene de Atajos.
+function registrarGastoDoAtalho(q){
+ const antes=db.transactions.length;
+ preencherDespesaDoAtalho(q);
+ if(!$('modal').open)return;
+ if(!q.get('categoria')){const o=findExpenseCategory('outros');if(o)renderCategory(o.name)}
+ if(!$('fCategory').value||!$('fAccount').value){return}
+ saveEntry();
+ if(db.transactions.length>antes){
+  const t=db.transactions[db.transactions.length-1],a=account(t.accountId);
+  toast('Gasto registrado: '+overviewAmount(t.amount,a?.currency||'PYG')+' · '+(a?.name||''));
+ }
+}
+let clipBusy=false;
+async function verificarLinkCopiado(){
+ if(clipBusy||document.hidden||document.querySelector('dialog[open]'))return;
+ clipBusy=true;
+ try{
+  let t='';try{t=(await navigator.clipboard.readText()).trim()}catch{return}
+  if(!t||!t.includes('atalho=despesa'))return;
+  let last='';try{last=localStorage.getItem('mf_last_clip')||''}catch{}
+  if(t===last)return;
+  let url;try{url=new URL(t,location.href)}catch{return}
+  if(url.origin!==location.origin||url.pathname!==location.pathname||url.searchParams.get('atalho')!=='despesa')return;
+  try{localStorage.setItem('mf_last_clip',t)}catch{}
+  registrarGastoDoAtalho(url.searchParams);
+ }finally{clipBusy=false}
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(verificarLinkCopiado,400)});
+setTimeout(verificarLinkCopiado,900);
 show('inicio');abrirDespesaDoAtalho();if(loadProblem)setTimeout(()=>alert('No se pudieron leer los datos guardados en este dispositivo. Se conservó una copia de recuperación. Antes de registrar algo nuevo, restaura tu última copia de seguridad desde Ajustes.'),400);
 /* PWA update check: preserve financial data and avoid refreshing open forms. */
 (function(){
@@ -3769,4 +3938,278 @@ show('inicio');abrirDespesaDoAtalho();if(loadProblem)setTimeout(()=>alert('No se
 .chart-list-row[role="button"]{cursor:pointer;-webkit-tap-highlight-color:transparent}
 #chartDetailDialog{width:min(92vw,480px);max-height:78dvh;box-sizing:border-box;border:0;border-radius:24px;padding:18px;background:var(--card,#fff);color:var(--text,#20202a);overflow:auto;box-shadow:0 12px 40px #0003}
 #chartDetailDialog::backdrop{background:#0006}.chart-detail-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}.chart-detail-head h2{margin:0 0 5px;font-size:20px}.chart-detail-head button{border:0;border-radius:50%;width:36px;height:36px;background:var(--soft,#eee);color:inherit;flex-shrink:0}.chart-detail-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0;border-top:1px solid #8883;font-size:14px}.chart-detail-row div{min-width:0;overflow-wrap:anywhere}.chart-detail-row small{display:block;opacity:.75;margin-top:5px}.chart-detail-row>span{white-space:nowrap}#chartDetailDialog button:focus{outline:none}
+</style><style id="pierre-skin">/* ===== Tema Pierre (opcional). El diseño original queda intacto; esto solo actúa con data-skin="pierre" ===== */
+.pierre-only{display:none}
+html[data-skin="pierre"] .pierre-only{display:block}
+html[data-skin="pierre"]{
+  color-scheme:dark;
+  --page:#000; --surface:#17171a; --ink:#f5f5f7; --muted:#9a9aa1; --line:#ffffff17; --soft:#2b2b2f;
+  --accent:#c8f31d; --accent-end:#c8f31d; --income:#c8f31d; --income-soft:#22270a; --expense:#ff7a7a; --expense-soft:#2b1414;
+  --shadow:none; --top-surface:#000; --nav-height:92px;
+  --pi-lime:#c8f31d; --pi-card:#17171a; --pi-card2:#202024; --pi-chip:#3a3a3e; --pi-ease:cubic-bezier(.22,.8,.24,1);
+  font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','Inter','Segoe UI',Rubik,sans-serif;
+  background:#000;
+}
+html[data-skin="pierre"] body{background:#000;color:var(--ink)}
+/* brillo ambiental del fondo */
+html[data-skin="pierre"] body::before{
+  content:'';position:fixed;left:-20%;right:-20%;top:-90px;height:340px;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(38% 55% at 22% 38%,#2f6bff 0%,transparent 70%),
+    radial-gradient(34% 60% at 52% 30%,#ff3b4e 0%,transparent 70%),
+    radial-gradient(34% 55% at 82% 40%,#16d17a 0%,transparent 72%);
+  filter:blur(42px) saturate(1.15);opacity:.62;
+  -webkit-mask-image:linear-gradient(#000 15%,transparent 92%);mask-image:linear-gradient(#000 15%,transparent 92%);
+  animation:piGlow 14s ease-in-out infinite alternate;
+}
+@keyframes piGlow{0%{transform:translateX(-6%) scale(1);filter:blur(38px) saturate(1.25) hue-rotate(0deg)}50%{transform:translateX(5%) scale(1.08)}100%{transform:translateX(8%) scale(1);filter:blur(38px) saturate(1.3) hue-rotate(70deg)}}
+html[data-skin="pierre"] main{position:relative;z-index:1}
+html[data-skin="pierre"] #inicio,html[data-skin="pierre"] .tab{background:transparent!important}
+html[data-skin="pierre"] #movimentos,html[data-skin="pierre"] #presupuesto,html[data-skin="pierre"] #resumenDetalle{background:transparent!important}
+/* transición entre menús: aparece con desenfoque y sube suave */
+html[data-skin="pierre"] .tab.active{animation:piIn .46s var(--pi-ease) both}
+@keyframes piIn{from{opacity:0;filter:blur(10px);transform:translateY(14px) scale(.985)}to{opacity:1;filter:blur(0);transform:none}}
+/* saludo grande */
+html[data-skin="pierre"] .pierre-greeting{font-size:30px;font-weight:500;letter-spacing:-.02em;color:#fff;padding:14px 20px 6px;margin:0}
+/* ---- Inicio: cabecera y saldo ---- */
+html[data-skin="pierre"] .overview-header,html[data-skin="pierre"] .tx-header,html[data-skin="pierre"] .transaction-panel,html[data-skin="pierre"] .tx-summary{background:transparent!important;box-shadow:none!important;border:0!important}
+html[data-skin="pierre"] .transaction-panel{border-radius:0!important}
+html[data-skin="pierre"] .overview{background:transparent!important;box-shadow:none!important;border:0!important}
+html[data-skin="pierre"] #summary,html[data-skin="pierre"] .overview-balance,html[data-skin="pierre"] .overview-flow{background:transparent}
+html[data-skin="pierre"] .overview-month{background:#ffffff24;color:#fff;border-radius:999px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid #ffffff1c}
+html[data-skin="pierre"] .overview-balance strong{color:#fff}
+html[data-skin="pierre"] .overview-balance p,html[data-skin="pierre"] .overview-flow span{color:var(--muted)}
+html[data-skin="pierre"] .overview-visibility{color:#fff;background:#ffffff1f;border-radius:50%}
+html[data-skin="pierre"] .overview-flow strong.green,html[data-skin="pierre"] .green{color:var(--pi-lime)!important}
+html[data-skin="pierre"] .overview-flow strong.red,html[data-skin="pierre"] .red{color:var(--expense)!important}
+html[data-skin="pierre"] .income-icon circle{fill:var(--pi-lime)}
+html[data-skin="pierre"] .income-icon path{stroke:#101400}
+html[data-skin="pierre"] .expense-icon circle{fill:#ff6b6b}
+/* ---- Tarjetas ---- */
+html[data-skin="pierre"] .card,html[data-skin="pierre"] .home-summary,html[data-skin="pierre"] .home-accounts,html[data-skin="pierre"] .home-account-panel,
+html[data-skin="pierre"] .home-summary-grid>*,html[data-skin="pierre"] #recent,html[data-skin="pierre"] .home-expense-chart{
+  background:linear-gradient(180deg,#1d1d21,#151518)!important;border:1px solid #ffffff12!important;border-radius:24px!important;box-shadow:none!important;color:var(--ink)
+}
+html[data-skin="pierre"] .home-summary,html[data-skin="pierre"] .home-accounts{background:transparent!important;border:0!important}
+html[data-skin="pierre"] .home-summary-grid>*{border-radius:22px!important}
+html[data-skin="pierre"] h1,html[data-skin="pierre"] h2,html[data-skin="pierre"] h3,html[data-skin="pierre"] strong{color:inherit}
+html[data-skin="pierre"] .screen-header{background:transparent!important;color:#fff;box-shadow:none!important;border:0!important}
+html[data-skin="pierre"] .screen-header h1{font-size:28px;letter-spacing:-.02em;font-weight:600;text-align:left;padding-top:62px}
+html[data-skin="pierre"] .back{background:#ffffff1c!important;color:#fff!important;border-radius:50%!important}
+html[data-skin="pierre"] .link-button,html[data-skin="pierre"] .account-order-toggle{color:var(--pi-lime)!important}
+html[data-skin="pierre"] .home-account-total,html[data-skin="pierre"] .note,html[data-skin="pierre"] .fx-quote{color:var(--muted)}
+html[data-skin="pierre"] .section-line h2,html[data-skin="pierre"] .home-summary-header h2,html[data-skin="pierre"] .home-accounts-heading h2{color:#d8d8dc;font-weight:500;font-size:17px}
+/* ---- Botones ---- */
+html[data-skin="pierre"] .btn,html[data-skin="pierre"] .actions .btn{background:var(--pi-lime)!important;color:#0c1000!important;border:0!important;border-radius:999px!important;font-weight:600;box-shadow:none!important;min-height:50px}
+html[data-skin="pierre"] .btn.secondary,html[data-skin="pierre"] .actions .btn.secondary{background:#2b2b2f!important;color:#fff!important}
+html[data-skin="pierre"] .account-add{background:var(--pi-lime)!important}
+html[data-skin="pierre"] .theme-choice{background:#2a2a2e;border-radius:999px}
+html[data-skin="pierre"] .theme-choice button{color:#bdbdc3;background:transparent;border-radius:999px}
+html[data-skin="pierre"] .theme-choice button.selected,html[data-skin="pierre"] .theme-choice button[aria-pressed="true"]{background:#f2f2f2!important;color:#000!important;font-weight:600}
+/* ---- Barra inferior flotante ---- */
+html[data-skin="pierre"] nav{
+  left:14px;right:14px;transform:none;width:auto;max-width:592px;margin:0 auto;bottom:calc(10px + env(safe-area-inset-bottom));
+  min-height:64px;padding:7px 10px;border:1px solid #ffffff1c;border-radius:999px;
+  background:rgba(28,28,32,.72);backdrop-filter:blur(26px) saturate(1.5);-webkit-backdrop-filter:blur(26px) saturate(1.5);
+  box-shadow:0 14px 40px #000b,inset 0 1px 0 #ffffff14;align-items:center;column-gap:2px
+}
+html[data-skin="pierre"] nav::before{top:7px;height:50px;border-radius:999px;background:#ffffff1f;border:1px solid #ffffff10;transition:left 420ms var(--pi-ease)}
+html[data-skin="pierre"] nav [data-tab]{color:#b9b9bf;background:transparent!important;box-shadow:none!important;min-height:50px}
+html[data-skin="pierre"] nav [data-tab].active,html[data-skin="pierre"][data-section] nav [data-tab].active{color:var(--pi-lime)!important;font-weight:500}
+html[data-skin="pierre"] nav [data-tab] span{font-size:10px}
+html[data-skin="pierre"] .quick-button{width:50px!important;height:50px!important;margin:0 auto!important;border-radius:50%!important;background:var(--pi-lime)!important;color:#0c1000!important;box-shadow:0 6px 20px #c8f31d44!important;border:0!important}
+html[data-skin="pierre"] .quick-button span{color:#0c1000!important;font-weight:400}
+/* ---- Hojas y diálogos: suben desde abajo ---- */
+html[data-skin="pierre"] dialog{background:#141416;color:#fff;border:1px solid #ffffff14}
+html[data-skin="pierre"] dialog[open]{animation:piSheet .42s var(--pi-ease) both}
+html[data-skin="pierre"] dialog::backdrop{background:#000a;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+@keyframes piSheet{from{opacity:0;transform:translateY(40px) scale(.985)}to{opacity:1;transform:none}}
+html[data-skin="pierre"] input,html[data-skin="pierre"] select,html[data-skin="pierre"] textarea{background:#202024!important;color:#fff!important;border:1px solid #ffffff1a!important;border-radius:16px!important}
+html[data-skin="pierre"] .menu-list button{color:#fff;background:transparent}
+html[data-skin="pierre"] .menu-list svg{color:#d9d9de}
+
+html[data-skin="pierre"] .screen-header h1{text-align:left!important;padding-left:20px}
+html[data-skin="pierre"] .tx-view-button,html[data-skin="pierre"] .tx-header button:not(.back){background:#ffffff1c!important;color:#fff!important;border:1px solid #ffffff14!important;border-radius:999px!important}
+html[data-skin="pierre"] .tx-header h1,html[data-skin="pierre"] .tx-header{color:#fff!important}
+/* ---- Formularios de movimiento / cuenta ---- */
+html[data-skin="pierre"] #modal:is([data-kind="income"],[data-kind="expense"],[data-kind="pending"],[data-kind="transfer"]){
+  --entry-hero:#0c0c0e;--entry-accent:var(--pi-lime);--entry-cancel:#ffffff24;--entry-surface:#141416;--entry-ink:#fff;--entry-muted:#9a9aa1;--entry-divider:#ffffff14;--entry-account:var(--pi-lime);--entry-category:var(--pi-lime);
+  background:#0c0c0e!important;color:#fff
+}
+html[data-skin="pierre"] #modal[data-kind="income"],html[data-skin="pierre"] #modal[data-kind="transfer"],html[data-skin="pierre"] #modal[data-kind="expense"],html[data-skin="pierre"] #modal[data-kind="pending"]{--entry-category:var(--pi-lime)}
+html[data-skin="pierre"] #modal[data-kind="account"] .acc-hero{background:radial-gradient(70% 90% at 20% 0%,#2f6bff66,transparent 70%),radial-gradient(60% 90% at 85% 0%,#ff3b4e55,transparent 70%),#0c0c0e}
+html[data-skin="pierre"] #modal [type="submit"]{background:var(--pi-lime)!important;color:#0c1000!important}
+html[data-skin="pierre"] .pending-head,html[data-skin="pierre"] #pendingList::backdrop{background:#1b1b1f!important}
+html[data-skin="pierre"] #pendingList,html[data-skin="pierre"] .pending-sheet,html[data-skin="pierre"] .pending-footer{background:#0c0c0e!important}
+html[data-skin="pierre"] .pending-footer button{background:var(--pi-lime)!important;color:#0c1000}
+/* ---- Gráficos ---- */
+html[data-skin="pierre"] #graficos{background:transparent!important}
+html[data-skin="pierre"] .chart-sheet{background:transparent!important}
+html[data-skin="pierre"] .chart-type-tabs{background:#ffffff1c!important;border-radius:999px}
+html[data-skin="pierre"] .chart-type-tabs button[aria-pressed="true"]{background:#f2f2f2!important;color:#000!important}
+html[data-skin="pierre"] .chart-group-tabs button{background:#3a3a3e!important;color:#fff!important;border-radius:999px}
+html[data-skin="pierre"] .chart-group-tabs button[aria-pressed="true"]{background:#f2f2f2!important;color:#000!important}
+html[data-skin="pierre"] .chart-header button{background:#ffffff22!important;color:#fff!important}
+/* ---- Botón + del menú rápido ---- */
+html[data-skin="pierre"] .quick-close{background:var(--pi-lime)!important;color:#0c1000!important}
+html[data-skin="pierre"] .quick-actions button span:first-child,html[data-skin="pierre"] #quickMenu button>span[aria-hidden]{box-shadow:0 8px 24px #0009}
+html[data-skin="pierre"] #quickMenu{background:transparent!important;border:0!important}
+html[data-skin="pierre"] #quickMenu::backdrop{background:#000b}
+html[data-skin="pierre"] .entry-type,html[data-skin="pierre"] .entry-type *{color:#0c1000!important}
+html[data-skin="pierre"] .entry-type{background:var(--pi-lime)!important}
+
+/* ============ Estructura propia Pierre (pantallas nuevas) ============ */
+html[data-skin="pierre"] nav,html[data-skin="pierre"] .quick-button{display:none!important}
+html[data-skin="pierre"] main{max-width:620px;padding-bottom:140px}
+#pNav,.p-page{display:none}
+html[data-skin="pierre"] .p-page.active{display:block}
+html[data-skin="pierre"] .p-page{padding:calc(env(safe-area-inset-top,0px) + 14px) 16px 8px;background:transparent!important}
+html[data-skin="pierre"] .p-page *{box-sizing:border-box}
+html[data-skin="pierre"] .p-page button{font-family:inherit;-webkit-tap-highlight-color:transparent;cursor:pointer;transition:transform .18s var(--pi-ease),background .2s}
+html[data-skin="pierre"] .p-page button:active{transform:scale(.95)}
+/* barra superior */
+.p-top{display:flex;align-items:center;gap:10px;height:48px}
+.p-grow{flex:1}
+.p-avatar{width:44px;height:44px;border-radius:50%;border:0;padding:0;overflow:hidden;background:#222;flex:none;box-shadow:0 0 0 2px #ffffff22}
+.p-avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.p-avatar.big{width:84px;height:84px;margin:0 auto}
+.p-round{width:44px;height:44px;border-radius:50%;border:1px solid #ffffff1c;background:#ffffff1c;color:#fff;display:grid;place-items:center;padding:0;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.p-round svg{width:21px;height:21px}
+.p-round.on{background:#fff;color:#000}
+.p-round.p-lime{background:var(--pi-lime);color:#0c1000;border:0}
+.p-pill-lime{display:flex;align-items:center;gap:6px;height:40px;padding:0 14px 0 16px;border-radius:999px;border:0;background:var(--pi-lime);color:#0c1000;font-weight:600;font-size:14.5px}
+.p-pill-lime svg{width:16px;height:16px}
+/* chips */
+.p-chips{display:flex;gap:8px;margin:18px 0 0;overflow-x:auto;scrollbar-width:none}
+.p-chips button,.p-filters button{height:38px;padding:0 17px;border-radius:999px;border:0;background:#3a3a3e;color:#e9e9ed;font-size:14.5px;font-weight:500;white-space:nowrap;display:inline-flex;align-items:center;gap:7px}
+.p-chips button.on,.p-filters button.on{background:#ececee;color:#000}
+.p-filters svg{width:16px;height:16px}
+.p-greeting{font-size:31px!important;font-weight:500;letter-spacing:-.025em;color:#fff;margin:64px 2px 16px!important;padding:0!important;text-align:left!important}
+.p-title{font-size:34px;font-weight:650;letter-spacing:-.03em;margin:34px 2px 14px;color:#fff;text-align:left}
+/* tarjeta principal */
+.p-hero{border-radius:28px;padding:20px;background:linear-gradient(180deg,#232327,#17171a);border:1px solid #ffffff14;box-shadow:inset 0 1px 0 #ffffff10}
+.p-hero-top{display:flex;align-items:center;justify-content:space-between}
+.p-stack{display:flex}
+.p-stk{width:34px;height:34px;border-radius:50%;background:#2a2a2e;border:2px solid #1c1c1f;margin-right:-9px;display:grid;place-items:center;overflow:hidden}
+.p-stk img{width:100%;height:100%;object-fit:cover}.p-stk svg{width:18px;height:18px;color:#bbb}
+.p-cur{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:999px;border:1px solid #ffffff1a;background:#ffffff12;color:#e9e9ed;font-size:13px}
+.p-cur svg{width:13px;height:13px}
+.p-hero-l{margin:22px 0 4px;color:#a2a2a9;font-size:14.5px}
+.p-hero-v{font-size:35px;font-weight:600;letter-spacing:-.03em;color:#fff;line-height:1.1;word-break:break-word}
+.p-flow{display:flex;gap:16px;margin:12px 0 20px;font-size:14.5px;flex-wrap:wrap}
+.p-flow span{display:inline-flex;align-items:center;gap:6px;color:#d8d8dc}
+.p-flow i{font-style:normal;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700}
+.p-flow .in i{background:var(--pi-lime);color:#0c1000}.p-flow .out i{background:#ff6b6b;color:#1a0000}
+.p-cta{width:100%;height:56px;border-radius:999px;border:0;background:var(--pi-lime);color:#0c1000;font-size:16.5px;font-weight:600;letter-spacing:-.01em}
+/* secciones */
+.p-sec-head{display:flex;align-items:center;justify-content:space-between;margin:26px 2px 12px}
+.p-sec-head h2{margin:0;font-size:17px;font-weight:500;color:#e6e6ea}
+.p-sec-head button{border:0;background:transparent;color:#cfcfd4;font-size:26px;line-height:1;padding:0 4px}
+/* carruseles */
+.p-rail{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px;padding:2px 16px 6px;scrollbar-width:none}
+.p-rail::-webkit-scrollbar{display:none}
+.p-acc{flex:none;width:244px;scroll-snap-align:start;border-radius:24px;overflow:hidden;background:#17171a;border:1px solid #ffffff12;text-align:left;color:#fff;padding:0}
+.p-acc-art{height:124px;display:grid;place-items:center;position:relative}
+.p-acc-art .bank-icon,.p-acc-art svg{width:62px;height:62px;border-radius:50%;box-shadow:0 10px 30px #0008}
+.p-acc-art svg{color:#fff;padding:6px}
+.p-acc-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 14px 14px;background:#111113}
+.p-acc-foot span{display:flex;flex-direction:column;min-width:0}
+.p-acc-foot b{font-weight:500;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.p-acc-foot small{color:#a2a2a9;font-size:13px;margin-top:2px}
+.p-acc-foot button{height:34px;padding:0 16px;border-radius:999px;border:0;background:#fff;color:#000;font-weight:600;font-size:13.5px}
+.p-acc.add{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:transparent;border:1.5px dashed #ffffff30;color:#cfcfd4;min-height:196px}
+.p-acc.add span{font-size:34px;line-height:1;color:var(--pi-lime)}.p-acc.add b{font-weight:500;font-size:14px}
+.p-cat{flex:none;width:148px;height:176px;scroll-snap-align:start;border-radius:24px;border:1px solid #ffffff14;padding:14px;color:#fff;display:flex;flex-direction:column;justify-content:space-between;text-align:left;position:relative;overflow:hidden}
+.p-cat::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,#000a);pointer-events:none}
+.p-cat-ico{position:relative;z-index:1;width:42px;height:42px;border-radius:50%;background:#00000040;backdrop-filter:blur(8px);display:grid;place-items:center;font-size:20px}
+.p-cat-t{position:relative;z-index:1;display:flex;flex-direction:column;gap:2px}
+.p-cat-t b{font-weight:600;font-size:15px}.p-cat-t small{font-size:12.5px;color:#ffffffcc}
+.p-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.p-grid .p-cat{width:auto;height:170px}
+/* listas */
+.p-list{display:flex;flex-direction:column;border-radius:24px;background:linear-gradient(180deg,#1b1b1e,#151517);border:1px solid #ffffff10;overflow:hidden}
+.p-row{display:flex;align-items:center;gap:12px;width:100%;padding:13px 14px;border:0;background:transparent;color:#fff;text-align:left;border-bottom:1px solid #ffffff0d}
+.p-row:last-child{border-bottom:0}
+.p-ico{width:44px;height:44px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:19px;background:#2a2a2e;color:#fff}
+.p-ico.income{background:#26300a;color:var(--pi-lime)}.p-ico.expense{background:#33191b;color:#ff8b8b}.p-ico.transfer{background:#16263f;color:#7db2ff}
+.p-rt{display:flex;flex-direction:column;min-width:0;flex:1}
+.p-rt b{font-weight:600;font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.p-rt small{color:#9a9aa1;font-size:12.5px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.p-amt{font-weight:600;font-size:14.5px;white-space:nowrap}.p-amt.income{color:var(--pi-lime)}.p-amt.expense{color:#fff}.p-amt.transfer{color:#9ec5ff}
+.p-day{margin-top:22px}.p-day h3{margin:0 2px 10px;font-size:15.5px;font-weight:600;color:#fff}
+.p-empty{padding:30px 16px;text-align:center;color:#8c8c93;font-size:14px}
+/* buscador y filtros */
+.p-monthbar{display:flex;align-items:center;gap:6px;margin:0 0 14px}
+.p-monthbar button{border:0;background:#ffffff14;color:#fff;height:36px;min-width:36px;border-radius:999px;font-size:20px}
+.p-monthbar .p-monthname{font-size:14.5px;padding:0 16px;flex:none}
+.p-search{display:flex;align-items:center;gap:10px;height:50px;padding:0 16px;border-radius:999px;background:#1d1d20;border:1px solid #ffffff12;color:#8f8f96}
+.p-search svg{width:19px;height:19px;flex:none}
+.p-search input{flex:1;min-width:0;background:transparent!important;border:0!important;color:#fff!important;font-size:16px;outline:none;padding:0!important}
+.p-filters{display:flex;gap:8px;margin:14px 0 6px;overflow-x:auto;scrollbar-width:none;margin-right:-16px;padding-right:16px}
+/* tarjetas de resumen */
+.p-tiles2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.p-tile{border-radius:24px;padding:16px;border:1px solid #ffffff12;background:linear-gradient(180deg,#1d1d21,#151518);color:#fff;text-align:left;display:flex;flex-direction:column;gap:3px;min-height:128px}
+.p-tile b{font-size:18px;font-weight:600;margin-top:auto;word-break:break-word}.p-tile small{color:#9a9aa1;font-size:13.5px}
+.p-tile-i{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:18px;background:#2a2a2e}
+.p-tile-i.income{background:var(--pi-lime);color:#0c1000}.p-tile-i.expense{background:#ff6b6b;color:#1a0000}.p-tile-i.balance{background:#ffb02e;color:#1a0f00}.p-tile-i.accounts{background:#3b8cff;color:#fff}
+/* pantalla Más / perfil */
+.p-profile{text-align:center;margin:6px 0 20px}.p-profile h1{font-size:18px;font-weight:600;margin:12px 0 0;color:#fff;text-align:center;padding:0}
+.p-promo{position:relative;border-radius:28px;overflow:hidden;padding:22px 20px 20px;min-height:260px;background:#0f0f12;border:1px solid #ffffff12;display:flex;flex-direction:column}
+.p-promo-art{position:absolute;inset:0;background:radial-gradient(70% 60% at 15% 85%,#2f6bff,transparent 65%),radial-gradient(60% 70% at 90% 90%,#ff3b4e,transparent 65%),radial-gradient(60% 60% at 60% 100%,#16d17a,transparent 70%);opacity:.75;filter:blur(14px)}
+.p-promo h2,.p-promo p,.p-promo button{position:relative}
+.p-promo h2{font-size:31px;font-weight:500;letter-spacing:-.03em;margin:0;color:#fff}.p-promo p{margin:6px 0 auto;color:#e3e3e8;font-size:15px;max-width:240px}
+.p-promo button{margin-top:40px;height:50px;border-radius:999px;border:0;background:#fff;color:#000;font-weight:600;font-size:15.5px}
+.p-tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.p-tiles>div{border-radius:22px;padding:16px;background:#17171a;border:1px solid #ffffff10;display:flex;flex-direction:column;gap:2px;min-height:112px}
+.p-tiles svg{width:22px;height:22px;color:#cfcfd4;margin-bottom:auto}.p-tiles b{font-size:17px;font-weight:600}.p-tiles small{color:#8f8f96;font-size:13px}
+.p-sec{margin:26px 4px 10px;font-size:15px;font-weight:500;color:#9a9aa1}
+.p-group{border-radius:22px;background:#17171a;border:1px solid #ffffff10;overflow:hidden}
+.p-group>button{display:flex;align-items:center;gap:13px;width:100%;padding:16px;border:0;background:transparent;color:#fff;font-size:15.5px;text-align:left;border-bottom:1px solid #ffffff0d}
+.p-group>button:last-child{border-bottom:0}
+.p-group svg{width:21px;height:21px;color:#c9c9ce;flex:none}.p-group span{flex:1}.p-group i{font-style:normal;color:#77777f;font-size:22px}
+.p-seg{display:flex;padding:5px;gap:4px}.p-seg button{flex:1;height:44px;border-radius:999px;border:0;background:transparent;color:#c9c9ce;font-size:15px;font-weight:500}
+.p-seg button.selected{background:#f2f2f2;color:#000;font-weight:600}
+.p-ver{text-align:center;color:#6f6f77;font-size:12.5px;margin:26px 0 8px;line-height:1.6}
+/* barra inferior: pastilla + botón redondo */
+html[data-skin="pierre"] #pNav{position:fixed;left:0;right:0;bottom:calc(10px + env(safe-area-inset-bottom));z-index:6;display:none;justify-content:center;gap:10px;padding:0 16px;pointer-events:none}
+html[data-skin="pierre"][data-section="pHome"] #pNav,html[data-skin="pierre"][data-section="pActivity"] #pNav,html[data-skin="pierre"][data-section="presupuesto"] #pNav{display:flex;animation:piNavIn .55s var(--pi-ease) both}
+@keyframes piNavIn{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:none}}
+#pNav>*{pointer-events:auto}
+.p-pill{position:relative;display:flex;gap:4px;padding:6px;border-radius:999px;background:rgba(30,30,34,.7);backdrop-filter:blur(28px) saturate(1.6);-webkit-backdrop-filter:blur(28px) saturate(1.6);border:1px solid #ffffff1c;box-shadow:0 14px 40px #000c,inset 0 1px 0 #ffffff14}
+.p-pill::before{content:'';position:absolute;top:6px;left:calc(6px + var(--pi,0)*60px);width:56px;height:52px;border-radius:999px;background:#ffffff22;border:1px solid #ffffff12;transition:left .45s var(--pi-ease);opacity:0}
+html[data-section="pHome"] .p-pill{--pi:0}html[data-section="pActivity"] .p-pill{--pi:1}html[data-section="presupuesto"] .p-pill{--pi:2}
+html[data-skin="pierre"] .p-pill::before{opacity:1}
+.p-pill button{position:relative;width:56px;height:52px;border-radius:999px;border:0;background:transparent;color:#b4b4ba;display:grid;place-items:center;padding:0;transition:color .25s}
+.p-pill button svg{width:24px;height:24px}
+html[data-section="pHome"] .p-pill [data-p="home"],html[data-section="pActivity"] .p-pill [data-p="act"],html[data-section="presupuesto"] .p-pill [data-p="bud"]{color:var(--pi-lime)}
+.p-fab{width:64px;height:64px;border-radius:50%;border:1px solid #ffffff1c;background:rgba(30,30,34,.7);backdrop-filter:blur(28px);-webkit-backdrop-filter:blur(28px);color:var(--pi-lime);display:grid;place-items:center;padding:0;box-shadow:0 14px 40px #000c}
+.p-fab svg{width:26px;height:26px}
+/* entrada escalonada */
+html[data-skin="pierre"] .p-stagger>*{animation:piIn .6s var(--pi-ease) both}
+html[data-skin="pierre"] .p-stagger>*:nth-child(2){animation-delay:.06s}html[data-skin="pierre"] .p-stagger>*:nth-child(3){animation-delay:.12s}html[data-skin="pierre"] .p-stagger>*:nth-child(4){animation-delay:.18s}html[data-skin="pierre"] .p-stagger>*:nth-child(5){animation-delay:.24s}html[data-skin="pierre"] .p-stagger>*:nth-child(n+6){animation-delay:.3s}
+html[data-skin="pierre"] .p-rail{scroll-padding-left:16px}
+html[data-skin="pierre"] .p-search input{background:transparent!important;border:0!important;border-radius:0!important;color:#fff!important;box-shadow:none!important;padding:0!important;height:100%}
+html[data-skin="pierre"] body::after{content:'';position:fixed;left:0;right:0;bottom:0;height:150px;z-index:5;pointer-events:none;background:linear-gradient(transparent,#000 78%);display:none}
+html[data-skin="pierre"][data-section="pHome"] body::after,html[data-skin="pierre"][data-section="pActivity"] body::after,html[data-skin="pierre"][data-section="presupuesto"] body::after{display:block}
+/* Presupuesto con la misma estructura */
+html[data-skin="pierre"] #presupuesto .tx-header{padding:calc(env(safe-area-inset-top,0px) + 14px) 16px 4px!important}
+html[data-skin="pierre"] #presupuesto .tx-view-button{height:44px;padding:0 18px;font-size:15px}
+html[data-skin="pierre"] #presupuesto .tx-toolbar button:last-child{background:#ffffff1c!important;color:#fff!important}
+html[data-skin="pierre"] #presupuesto .transaction-panel{padding:6px 16px 0!important}
+html[data-skin="pierre"] #presupuesto .tx-month button{background:#ffffff14!important;color:#fff!important;border-radius:999px!important}
+/* Pantallas de detalle y cuentas */
+html[data-skin="pierre"] #resumenDetalle,html[data-skin="pierre"][data-detail-kind] #resumenDetalle{background:transparent!important;--detail-ink:#fff;--detail-muted:#9a9aa1}
+html[data-skin="pierre"] .detail-header{background:transparent!important;box-shadow:none!important;color:#fff!important;padding-top:calc(env(safe-area-inset-top,0px) + 14px)!important}
+html[data-skin="pierre"] .detail-toolbar h1{font-size:21px;font-weight:600;letter-spacing:-.02em}
+html[data-skin="pierre"] .detail-button{background:#ffffff1c!important;color:#fff!important;border-radius:50%!important;border:1px solid #ffffff14!important}
+html[data-skin="pierre"] .detail-month .month-label{background:#ffffff14;padding:7px 16px;border-radius:999px}
+html[data-skin="pierre"] .detail-content{background:transparent!important;color:#fff}
+html[data-skin="pierre"] .detail-transaction,html[data-skin="pierre"] .detail-account{background:linear-gradient(180deg,#1b1b1e,#151517)!important;border:1px solid #ffffff10!important;border-radius:22px!important;margin-bottom:10px;color:#fff}
+html[data-skin="pierre"] .detail-add{background:var(--pi-lime)!important;color:#0c1000!important}
+html[data-skin="pierre"] .detail-add svg{color:#0c1000}
+html[data-skin="pierre"] #contas .screen-header,html[data-skin="pierre"] #relatorios .screen-header,html[data-skin="pierre"] #cierre .screen-header,html[data-skin="pierre"] #configuraciones .screen-header,html[data-skin="pierre"] #categorySettings .screen-header,html[data-skin="pierre"] #editarInicio .screen-header{display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding:calc(env(safe-area-inset-top,0px) + 14px) 16px 14px!important}
+html[data-skin="pierre"] .screen-header h1{padding-top:0!important;margin:0!important;font-size:31px;letter-spacing:-.03em}
+html[data-skin="pierre"] #contas .card,html[data-skin="pierre"] .account-panel{border-radius:24px!important}
+html[data-skin="pierre"] .tx-header{padding-bottom:6px!important}
+html[data-skin="pierre"] .screen-header .back{position:static!important;transform:none!important;width:42px;height:42px;display:grid;place-items:center;padding:0;margin:0}
 </style></body></html>
