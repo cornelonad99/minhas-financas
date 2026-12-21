@@ -1955,7 +1955,7 @@ html:has(#modal[open][data-kind="account"]){--top-surface:#5b13d0;background-col
       <button type="button" onclick="show('relatorios')"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V11m5 9V5m5 15v-7m5 7V8"/><path d="M2 21h20"/></svg><span>Informes mensuales</span><span aria-hidden="true">›</span></button>
       <button type="button" onclick="show('cierre')"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V11m5 9V5m5 15v-7m5 7V8"/><path d="M2 21h20"/></svg><span>Cierre mensual</span><span aria-hidden="true">›</span></button>
     </div>
-    <div class="card"><h2>Tema visual</h2><div class="theme-choice" aria-label="Diseño del app"><button type="button" data-skin-choice="default" onclick="setSkin('default')">Mis Finanzas</button><button type="button" data-skin-choice="pierre" onclick="setSkin('pierre')">Pierre</button></div><p class="note">Pierre: diseño oscuro con barra flotante y brillo de color. Siempre usa modo oscuro. «Mis Finanzas» es el diseño original.</p><p class="note">Versión 21/12/2026 14:15 · gasto de Atajos al primer toque</p></div>
+    <div class="card"><h2>Tema visual</h2><div class="theme-choice" aria-label="Diseño del app"><button type="button" data-skin-choice="default" onclick="setSkin('default')">Mis Finanzas</button><button type="button" data-skin-choice="pierre" onclick="setSkin('pierre')">Pierre</button></div><p class="note">Pierre: diseño oscuro con barra flotante y brillo de color. Siempre usa modo oscuro. «Mis Finanzas» es el diseño original.</p><p class="note">Versión 21/12/2026 14:30 · gasto de Atajos al primer toque</p></div>
     <div class="card"><h2>Apariencia</h2><div class="theme-choice" aria-label="Tema del app"><button type="button" data-theme-choice="light" onclick="setTheme('light')">Claro</button><button type="button" data-theme-choice="dark" onclick="setTheme('dark')">Oscuro</button><button type="button" data-theme-choice="auto" onclick="setTheme('auto')">Automático</button></div><p id="themeStatus" class="note theme-status"></p></div>
 
     <div class="card"><h2>Copia de seguridad</h2><p class="note">Tus datos se guardan únicamente en este navegador y dispositivo. Haz copias de seguridad con frecuencia. Si borras los datos de Safari, cambias de dispositivo o eliminas el sitio, puedes perder tus registros.</p><div class="actions"><button class="btn" type="button" onclick="exportData()">Exportar copia</button><button class="btn secondary" type="button" onclick="$('importFile').click()">Restaurar copia</button></div><input id="importFile" type="file" accept="application/json,.json" class="hidden" onchange="importData(event)"></div>
@@ -3873,22 +3873,28 @@ function registrarGastoDoAtalho(q){
  }
 }
 let clipBusy=false;
-async function verificarLinkCopiado(){
+async function verificarLinkCopiado(avisar){
  if(clipBusy||document.hidden||document.querySelector('dialog[open]'))return;
  clipBusy=true;
  try{
-  let t='';try{t=(await navigator.clipboard.readText()).trim()}catch{return}
+  let t='';try{t=(await navigator.clipboard.readText()).trim()}catch{if(avisar)toast('No pude leer el portapapeles. Usa + → Pegar gasto de Atajos');return}
   if(!t||!t.includes('atalho=despesa'))return;
   let last='';try{last=localStorage.getItem('mf_last_clip')||''}catch{}
   if(t===last)return;
   let url;try{url=new URL(t,location.href)}catch{return}
-  if(url.origin!==location.origin||url.pathname!==location.pathname||url.searchParams.get('atalho')!=='despesa')return;
+  const ruta=x=>x.replace(/index\.html$/,'').replace(/\/+$/,'');
+  if(url.searchParams.get('atalho')!=='despesa')return;
+  if(url.origin!==location.origin||ruta(url.pathname)!==ruta(location.pathname)){if(avisar)toast('El enlace copiado es de otra dirección');return}
   try{localStorage.setItem('mf_last_clip',t)}catch{}
   registrarGastoDoAtalho(url.searchParams);
  }finally{clipBusy=false}
 }
 // iOS solo deja leer el portapapeles tras un toque del usuario: se lee en el primer toque al abrir la app.
-function armarLecturaPorToque(){document.addEventListener('pointerdown',()=>{verificarLinkCopiado()},{once:true,capture:true})}
+function armarLecturaPorToque(){
+ // En iOS el toque solo "activa" el portapapeles al levantar el dedo (touchend/pointerup/click), no al pulsar.
+ let hecho=false;const h=()=>{if(hecho)return;hecho=true;['touchend','pointerup','click'].forEach(e=>document.removeEventListener(e,h,true));verificarLinkCopiado(true)};
+ ['touchend','pointerup','click'].forEach(e=>document.addEventListener(e,h,true));
+}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){armarLecturaPorToque();setTimeout(verificarLinkCopiado,400)}});
 armarLecturaPorToque();setTimeout(verificarLinkCopiado,900);
 show('inicio');abrirDespesaDoAtalho();if(loadProblem)setTimeout(()=>alert('No se pudieron leer los datos guardados en este dispositivo. Se conservó una copia de recuperación. Antes de registrar algo nuevo, restaura tu última copia de seguridad desde Ajustes.'),400);
