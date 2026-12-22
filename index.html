@@ -1958,7 +1958,7 @@ html:has(#modal[open][data-kind="account"]){--top-surface:#5b13d0;background-col
       <button type="button" onclick="show('relatorios')"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V11m5 9V5m5 15v-7m5 7V8"/><path d="M2 21h20"/></svg><span>Informes mensuales</span><span aria-hidden="true">›</span></button>
       <button type="button" onclick="show('cierre')"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V11m5 9V5m5 15v-7m5 7V8"/><path d="M2 21h20"/></svg><span>Cierre mensual</span><span aria-hidden="true">›</span></button>
     </div>
-    <div class="card"><h2>Tema visual</h2><div class="theme-choice" aria-label="Diseño del app"><button type="button" data-skin-choice="default" onclick="setSkin('default')">Mis Finanzas</button><button type="button" data-skin-choice="pierre" onclick="setSkin('pierre')">Pierre</button></div><p class="note">Pierre: aspecto oscuro con brillo de color, fuente y formas redondeadas. La estructura es la misma. Siempre usa modo oscuro.</p><p class="note">Versión 22/12/2026 06:00 · Pierre con efectos de desplazamiento</p></div>
+    <div class="card"><h2>Tema visual</h2><div class="theme-choice" aria-label="Diseño del app"><button type="button" data-skin-choice="default" onclick="setSkin('default')">Mis Finanzas</button><button type="button" data-skin-choice="pierre" onclick="setSkin('pierre')">Pierre</button></div><p class="note">Pierre: aspecto con brillo de color, fuente y formas redondeadas. La estructura es la misma. Oscuro por defecto; elige Claro en Apariencia para la versión clara.</p><p class="note">Versión 22/12/2026 06:30 · Pierre claro y oscuro</p></div>
     <div class="card"><h2>Apariencia</h2><div class="theme-choice" aria-label="Tema del app"><button type="button" data-theme-choice="light" onclick="setTheme('light')">Claro</button><button type="button" data-theme-choice="dark" onclick="setTheme('dark')">Oscuro</button><button type="button" data-theme-choice="auto" onclick="setTheme('auto')">Automático</button></div><p id="themeStatus" class="note theme-status"></p></div>
 
     <div class="card"><h2>Copia de seguridad</h2><p class="note">Tus datos se guardan únicamente en este navegador y dispositivo. Haz copias de seguridad con frecuencia. Si borras los datos de Safari, cambias de dispositivo o eliminas el sitio, puedes perder tus registros.</p><div class="actions"><button class="btn" type="button" onclick="exportData()">Exportar copia</button><button class="btn secondary" type="button" onclick="$('importFile').click()">Restaurar copia</button></div><input id="importFile" type="file" accept="application/json,.json" class="hidden" onchange="importData(event)"></div>
@@ -2067,7 +2067,7 @@ function syncTopColor() {
  const color=pendingOpen?'#f28b24':getComputedStyle(document.documentElement).getPropertyValue('--top-surface').trim();
  if(color&&topColorMeta.content!==color)topColorMeta.content=color;
 }
-function applyTheme(){const choice=localStorage.getItem(THEME_KEY)||'auto';const skinOn=localStorage.getItem(SKIN_KEY)==='pierre';document.documentElement.dataset.skin=skinOn?'pierre':'';const dark=skinOn||choice==='dark'||(choice==='auto'&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=dark?'dark':'light';syncTopColor();document.querySelectorAll('[data-theme-choice]').forEach(b=>{const selected=b.dataset.themeChoice===choice;b.classList.toggle('selected',selected);b.setAttribute('aria-pressed',String(selected))});const label=document.getElementById('themeStatus');if(label)label.textContent=choice==='auto'?'Sigue la apariencia del iPhone.':choice==='dark'?'Modo oscuro activado.':'Modo claro activado.'}
+function applyTheme(){const choice=localStorage.getItem(THEME_KEY)||'auto';const skinOn=localStorage.getItem(SKIN_KEY)==='pierre';document.documentElement.dataset.skin=skinOn?'pierre':'';const dark=skinOn?choice!=='light':(choice==='dark'||(choice==='auto'&&window.matchMedia('(prefers-color-scheme: dark)').matches));document.documentElement.dataset.theme=dark?'dark':'light';syncTopColor();document.querySelectorAll('[data-theme-choice]').forEach(b=>{const selected=b.dataset.themeChoice===choice;b.classList.toggle('selected',selected);b.setAttribute('aria-pressed',String(selected))});const label=document.getElementById('themeStatus');if(label)label.textContent=skinOn&&choice==='auto'?'Pierre usa oscuro por defecto. Elige Claro para el modo claro.':choice==='auto'?'Sigue la apariencia del iPhone.':choice==='dark'?'Modo oscuro activado.':'Modo claro activado.'}
 function setTheme(value){try{localStorage.setItem(THEME_KEY,value)}catch{}applyTheme()}
 window.matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',applyTheme);
 applyTheme();paintGreeting();
@@ -4203,4 +4203,56 @@ html[data-skin="pierre"] #inicio .overview-header{z-index:1}
 html[data-skin="pierre"] #inicio .overview-currency,html[data-skin="pierre"] #inicio .overview-month{transform:translateY(calc(var(--mf-p,0) * 6px));filter:none;opacity:calc(1 - var(--mf-p,0) * 2.2)}
 html[data-skin="pierre"] #inicio .overview{-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 calc(var(--mf-p,0) * 54px));mask-image:linear-gradient(to bottom,transparent 0,#000 calc(var(--mf-p,0) * 54px))}
 html[data-skin="pierre"][data-section="inicio"]::after{content:"";position:fixed;left:0;right:0;top:0;height:calc(env(safe-area-inset-top) + 78px);pointer-events:none;z-index:6;opacity:var(--mf-p,0);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);-webkit-mask-image:linear-gradient(#000 25%,transparent);mask-image:linear-gradient(#000 25%,transparent);background:linear-gradient(#0008,transparent)}
+
+/* ===== Pierre claro ===== */
+html[data-skin="pierre"][data-theme="light"]{color-scheme:light;--page:#f3f3f7;--surface:#fff;--ink:#111114;--muted:#6c6c74;--line:#00000014;--soft:#ececf1;--accent:#4a7a00;--accent-end:#4a7a00;--income:#4a7a00;--income-soft:#eef6d8;--expense:#d93636;--expense-soft:#fbe9e9;--top-surface:#f3f3f7;--pi-card:#fff;--pi-card2:#f0f0f5;--pi-chip:#e6e6ec;background:#f3f3f7}
+html[data-skin="pierre"][data-theme="light"] body{background:#f3f3f7;color:#111114}
+html[data-skin="pierre"][data-theme="light"] body::before{opacity:.34;filter:blur(46px) saturate(1.1)}
+html[data-skin="pierre"][data-theme="light"] .overview-month{background:#0000000d;color:#111;border:1px solid #00000012}
+html[data-skin="pierre"][data-theme="light"] .overview-balance strong{color:#111}
+html[data-skin="pierre"][data-theme="light"] .overview-visibility{color:#111;background:#0000000f}
+html[data-skin="pierre"][data-theme="light"] .overview-flow strong.green,html[data-skin="pierre"][data-theme="light"] .green{color:#4a7a00!important}
+html[data-skin="pierre"][data-theme="light"] .overview-flow strong.red,html[data-skin="pierre"][data-theme="light"] .red{color:#d93636!important}
+html[data-skin="pierre"][data-theme="light"] .card,html[data-skin="pierre"][data-theme="light"] .home-summary-grid>*,html[data-skin="pierre"][data-theme="light"] #recent,html[data-skin="pierre"][data-theme="light"] .home-expense-chart,html[data-skin="pierre"][data-theme="light"] .home-account-panel{background:#fff!important;border:1px solid #0000000d!important;box-shadow:0 8px 26px #1a1a2a12!important;color:#111114}
+html[data-skin="pierre"][data-theme="light"] .home-summary,html[data-skin="pierre"][data-theme="light"] .home-accounts{background:transparent!important;box-shadow:none!important}
+html[data-skin="pierre"][data-theme="light"] .section-line h2,html[data-skin="pierre"][data-theme="light"] .home-summary-header h2,html[data-skin="pierre"][data-theme="light"] .home-accounts-heading h2{color:#2a2a30}
+html[data-skin="pierre"][data-theme="light"] .screen-header{color:#111!important}
+html[data-skin="pierre"][data-theme="light"] .back{background:#0000000d!important;color:#111!important}
+html[data-skin="pierre"][data-theme="light"] .link-button,html[data-skin="pierre"][data-theme="light"] .account-order-toggle{color:#4a7a00!important}
+html[data-skin="pierre"][data-theme="light"] .btn.secondary,html[data-skin="pierre"][data-theme="light"] .actions .btn.secondary{background:#e8e8ee!important;color:#111!important}
+html[data-skin="pierre"][data-theme="light"] .theme-choice{background:#e6e6ec}
+html[data-skin="pierre"][data-theme="light"] .theme-choice button{color:#666}
+html[data-skin="pierre"][data-theme="light"] .theme-choice button.selected,html[data-skin="pierre"][data-theme="light"] .theme-choice button[aria-pressed="true"]{background:#fff!important;color:#111!important;box-shadow:0 2px 8px #0000001a}
+html[data-skin="pierre"][data-theme="light"] nav{background:rgba(255,255,255,.9);border-top:1px solid #00000012}
+html[data-skin="pierre"][data-theme="light"] nav::before{background:#0000000d;border-color:#0000000a}
+html[data-skin="pierre"][data-theme="light"] nav [data-tab]{color:#77777f}
+html[data-skin="pierre"][data-theme="light"] nav [data-tab].active,html[data-skin="pierre"][data-theme="light"][data-section] nav [data-tab].active{color:#4a7a00!important}
+html[data-skin="pierre"][data-theme="light"] dialog{background:#fff;color:#111;border-color:#0000001a}
+html[data-skin="pierre"][data-theme="light"] dialog::backdrop{background:#0006}
+html[data-skin="pierre"][data-theme="light"] input,html[data-skin="pierre"][data-theme="light"] select,html[data-skin="pierre"][data-theme="light"] textarea{background:#f0f0f5!important;color:#111!important;border-color:#0000001a!important}
+html[data-skin="pierre"][data-theme="light"] .menu-list button{color:#111}
+html[data-skin="pierre"][data-theme="light"] .menu-list svg{color:#444}
+html[data-skin="pierre"][data-theme="light"] .tx-view-button,html[data-skin="pierre"][data-theme="light"] .tx-header button:not(.back){background:#0000000d!important;color:#111!important;border-color:#0000000f!important}
+html[data-skin="pierre"][data-theme="light"] .tx-header h1,html[data-skin="pierre"][data-theme="light"] .tx-header{color:#111!important}
+html[data-skin="pierre"][data-theme="light"] #modal:is([data-kind="income"],[data-kind="expense"],[data-kind="pending"],[data-kind="transfer"]){--entry-hero:#f3f3f7;--entry-accent:#4a7a00;--entry-cancel:#0000000f;--entry-surface:#fff;--entry-ink:#111;--entry-muted:#6c6c74;--entry-divider:#00000012;--entry-account:#4a7a00;--entry-category:#4a7a00;background:#f3f3f7!important;color:#111}
+html[data-skin="pierre"][data-theme="light"] #modal[data-kind="account"] .acc-hero{background:radial-gradient(70% 90% at 20% 0%,#2f6bff33,transparent 70%),radial-gradient(60% 90% at 85% 0%,#ff3b4e2e,transparent 70%),#f3f3f7}
+html[data-skin="pierre"][data-theme="light"] .pending-head{background:#fff!important}
+html[data-skin="pierre"][data-theme="light"] #pendingList,html[data-skin="pierre"][data-theme="light"] .pending-sheet,html[data-skin="pierre"][data-theme="light"] .pending-footer{background:#f3f3f7!important}
+html[data-skin="pierre"][data-theme="light"] .chart-type-tabs{background:#0000000d!important}
+html[data-skin="pierre"][data-theme="light"] .chart-type-tabs button[aria-pressed="true"]{background:#111!important;color:#fff!important}
+html[data-skin="pierre"][data-theme="light"] .chart-group-tabs button{background:#e6e6ec!important;color:#111!important}
+html[data-skin="pierre"][data-theme="light"] .chart-group-tabs button[aria-pressed="true"]{background:#111!important;color:#fff!important}
+html[data-skin="pierre"][data-theme="light"] .chart-header button{background:#0000000f!important;color:#111!important}
+html[data-skin="pierre"][data-theme="light"] #quickMenu::backdrop{background:#0007}
+html[data-skin="pierre"][data-theme="light"] #presupuesto .tx-toolbar button:last-child{background:#0000000d!important;color:#111!important}
+html[data-skin="pierre"][data-theme="light"] #presupuesto .tx-month button{background:#0000000a!important;color:#111!important}
+html[data-skin="pierre"][data-theme="light"] #resumenDetalle,html[data-skin="pierre"][data-theme="light"][data-detail-kind] #resumenDetalle{--detail-ink:#111;--detail-muted:#6c6c74}
+html[data-skin="pierre"][data-theme="light"] .detail-header{color:#111!important}
+html[data-skin="pierre"][data-theme="light"] .detail-button{background:#0000000d!important;color:#111!important;border-color:#0000000f!important}
+html[data-skin="pierre"][data-theme="light"] .detail-month .month-label{background:#0000000a}
+html[data-skin="pierre"][data-theme="light"] .detail-content{color:#111}
+html[data-skin="pierre"][data-theme="light"] .detail-transaction,html[data-skin="pierre"][data-theme="light"] .detail-account{background:#fff!important;border-color:#0000000d!important;color:#111;box-shadow:0 6px 20px #1a1a2a0f}
+html[data-skin="pierre"][data-theme="light"][data-section="inicio"]::after{background:linear-gradient(#f3f3f7cc,transparent)}
+html[data-skin="pierre"][data-theme="light"] #modal .entry-hero :not(.entry-type):not(.entry-type *):not([type="submit"]),html[data-skin="pierre"][data-theme="light"] #modal .entry-hero,html[data-skin="pierre"][data-theme="light"] #modal[data-kind="account"] .acc-hero *,html[data-skin="pierre"][data-theme="light"] #modal[data-kind="account"] .acc-hero{color:#111!important}
+html[data-skin="pierre"][data-theme="light"] #modal[data-kind="account"] .acc-hero .acc-pill,html[data-skin="pierre"][data-theme="light"] #modal[data-kind="account"] .acc-hero [class*="chip"]{background:#0000000d}
 </style></body></html>
