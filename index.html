@@ -1683,7 +1683,7 @@ html:has(#modal[open][data-kind="account"]){--top-surface:#5b13d0;background-col
 #modal[data-kind="account"] .acc-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px}
 #modal[data-kind="account"] .acc-stats>div{background:var(--soft);border-radius:16px;padding:12px 14px}
 #modal[data-kind="account"] .acc-stats small{display:block;color:var(--muted);font-size:11px;margin-bottom:2px}
-#modal[data-kind="account"] .acc-stats strong{font-weight:620;font-size:16px}
+#modal[data-kind="account"] .acc-stats strong{font-weight:400;font-size:16px}
 #modal[data-kind="account"] .acc-banks{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 10px;margin:0 -2px;scroll-snap-type:x proximity;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 #modal[data-kind="account"] .acc-banks::-webkit-scrollbar{display:none}
 #modal[data-kind="account"] .acc-bank{position:relative;flex:0 0 auto;width:80px;min-height:0;display:grid;justify-items:center;gap:7px;padding:12px 4px 9px;border:0;border-radius:18px;background:var(--soft);color:var(--ink);font:inherit;font-size:11px;scroll-snap-align:start;transition:transform .15s,box-shadow .15s,background .15s}
@@ -1842,6 +1842,22 @@ html:has(#modal[open][data-kind="account"]){--top-surface:#5b13d0;background-col
         <select id="filterCurrency" aria-label="Filtrar por moneda" onchange="render()"><option value="">Todas las monedas</option><option>PYG</option><option>BRL</option><option>USD</option></select>
         <select id="filterType" aria-label="Filtrar por tipo" onchange="changeTransactionView(this.value)"><option value="accounts">Cuentas</option><option value="all">Todos los movimientos</option><option value="expense">Gastos</option><option value="income">Ingresos</option><option value="transfer">Transferencias</option></select>
       </div>
+      <div id="txAdvFilters" class="tx-adv hidden">
+        <input id="fSearch" type="search" placeholder="Buscar por texto…" aria-label="Buscar" oninput="render()">
+        <div class="filters">
+          <select id="fCategory" aria-label="Filtrar por categoría" onchange="render()"></select>
+          <select id="fAccount" aria-label="Filtrar por cuenta" onchange="render()"></select>
+        </div>
+        <div class="filters">
+          <label class="tx-date">Desde<input id="fFrom" type="date" onchange="render()"></label>
+          <label class="tx-date">Hasta<input id="fTo" type="date" onchange="render()"></label>
+        </div>
+        <div class="filters">
+          <select id="fStatus" aria-label="Filtrar por estado" onchange="render()"><option value="">Todos los estados</option><option value="done">Realizados</option><option value="pending">Pendientes</option></select>
+          <select id="fSort" aria-label="Ordenar" onchange="render()"><option value="date">Más recientes</option><option value="old">Más antiguos</option><option value="big">Mayor monto</option><option value="small">Menor monto</option></select>
+        </div>
+        <button id="fClear" type="button" class="btn secondary" onclick="clearTxFilters()">Limpiar filtros</button>
+      </div>
       <label id="txPeriodFilter" class="checkbox-line"><input id="allPeriods" type="checkbox" onchange="render()"> Mostrar transacciones de todos los meses</label>
       <button id="txAccountDetails" type="button" class="btn secondary hidden" onclick="openHomeDetail('accounts')">Detalle de cuentas</button>
     </div>
@@ -1943,7 +1959,7 @@ html:has(#modal[open][data-kind="account"]){--top-surface:#5b13d0;background-col
       <button type="button" onclick="show('relatorios')"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V11m5 9V5m5 15v-7m5 7V8"/><path d="M2 21h20"/></svg><span>Informes mensuales</span><span aria-hidden="true">›</span></button>
       <button type="button" onclick="show('cierre')"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V11m5 9V5m5 15v-7m5 7V8"/><path d="M2 21h20"/></svg><span>Cierre mensual</span><span aria-hidden="true">›</span></button>
     </div>
-    <div class="card"><h2>Tema visual</h2><div class="theme-choice" aria-label="Diseño del app"><button type="button" data-skin-choice="default" onclick="setSkin('default')">Mis Finanzas</button><button type="button" data-skin-choice="pierre" onclick="setSkin('pierre')">Pierre</button></div><p class="note">Pierre: diseño oscuro con barra flotante y brillo de color. Siempre usa modo oscuro. «Mis Finanzas» es el diseño original.</p><p class="note">Versión 22/12/2026 00:30 · sin contador de números</p></div>
+    <div class="card"><h2>Tema visual</h2><div class="theme-choice" aria-label="Diseño del app"><button type="button" data-skin-choice="default" onclick="setSkin('default')">Mis Finanzas</button><button type="button" data-skin-choice="pierre" onclick="setSkin('pierre')">Pierre</button></div><p class="note">Pierre: diseño oscuro con barra flotante y brillo de color. Siempre usa modo oscuro. «Mis Finanzas» es el diseño original.</p><p class="note">Versión 22/12/2026 01:30 · filtros, cabeceras y fondos</p></div>
     <div class="card"><h2>Apariencia</h2><div class="theme-choice" aria-label="Tema del app"><button type="button" data-theme-choice="light" onclick="setTheme('light')">Claro</button><button type="button" data-theme-choice="dark" onclick="setTheme('dark')">Oscuro</button><button type="button" data-theme-choice="auto" onclick="setTheme('auto')">Automático</button></div><p id="themeStatus" class="note theme-status"></p></div>
 
     <div class="card"><h2>Copia de seguridad</h2><p class="note">Tus datos se guardan únicamente en este navegador y dispositivo. Haz copias de seguridad con frecuencia. Si borras los datos de Safari, cambias de dispositivo o eliminas el sitio, puedes perder tus registros.</p><div class="actions"><button class="btn" type="button" onclick="exportData()">Exportar copia</button><button class="btn secondary" type="button" onclick="$('importFile').click()">Restaurar copia</button></div><input id="importFile" type="file" accept="application/json,.json" class="hidden" onchange="importData(event)"></div>
@@ -2983,6 +2999,8 @@ function renderTransactionPane(month,selectedMonth,sorted,currency,totals,overvi
  $('transactionViewText').textContent=txViewLabels[view];
  $('filterCurrency').classList.toggle('hidden',accountsView);
  $('txPeriodFilter').classList.toggle('hidden',accountsView);
+ $('txAdvFilters').classList.toggle('hidden',accountsView);
+ if(!accountsView)fillTxFilterOptions(view);
  const txMonth=$('transactionMonth');
  txMonth.textContent=overviewMonthFormat.format(selectedMonth);
  txMonth.setAttribute('aria-label','Seleccionar mes: '+monthFormat.format(selectedMonth));
@@ -3001,9 +3019,12 @@ function renderTransactionPane(month,selectedMonth,sorted,currency,totals,overvi
   list.innerHTML=renderTxAccounts(accounts);
  }else{
   const allPeriods=$('allPeriods').checked;
-  const rows=sorted.filter(t=>(allPeriods||inPeriod(t.date,month))
+  const F=txFilterState();
+  const rows=sorted.filter(t=>(allPeriods||F.from||F.to||inPeriod(t.date,month))
    &&(!currencyFilter||account(t.accountId)?.currency===currencyFilter)
-   &&(view==='all'||view===t.type));
+   &&(view==='all'||view===t.type)&&txMatches(t,F));
+  txApplySort(rows,F.sort);
+  txFilterBadge(F);
   list.innerHTML=renderTransactionRows(rows,view);
  }
 
@@ -3120,6 +3141,38 @@ function show(tab) {
 }
 document.querySelectorAll('nav [data-tab]').forEach(button=>button.onclick=()=>show(button.dataset.tab));
 
+function txFilterState(){return{q:normalizeDetailText($('fSearch').value||''),cat:$('fCategory').value,acc:$('fAccount').value,from:$('fFrom').value,to:$('fTo').value,st:$('fStatus').value,sort:$('fSort').value}}
+function txMatches(t,F){
+ if(F.cat&&t.category!==F.cat)return false;
+ if(F.acc&&String(t.accountId)!==F.acc&&String(t.toAccountId)!==F.acc)return false;
+ if(F.from&&t.date<F.from)return false;
+ if(F.to&&t.date>F.to)return false;
+ if(F.st&&(F.st==='done')!==isRealized(t))return false;
+ if(F.q){const d=account(t.toAccountId);if(![t.description,categoryLabel(t.category,t.type),account(t.accountId)?.name,d?.name].some(v=>normalizeDetailText(v||'').includes(F.q)))return false}
+ return true;
+}
+function txApplySort(rows,sort){
+ if(sort==='old')rows.reverse();
+ else if(sort==='big')rows.sort((a,b)=>b.amount-a.amount);
+ else if(sort==='small')rows.sort((a,b)=>a.amount-b.amount);
+}
+function txFilterBadge(F){
+ const n=[F.q,F.cat,F.acc,F.from,F.to,F.st].filter(Boolean).length+(F.sort&&F.sort!=='date'?1:0);
+ const b=$('transactionOptionsButton');b.dataset.active=n?String(n):'';
+ $('fClear').hidden=!n;
+}
+function clearTxFilters(){for(const id of ['fSearch','fCategory','fAccount','fFrom','fTo','fStatus'])$(id).value='';$('fSort').value='date';render()}
+function fillTxFilterOptions(view){
+ const cat=$('fCategory'),acc=$('fAccount');
+ const cc=cat.value,ac=acc.value;
+ const types=view==='expense'||view==='income'?[view]:['expense','income'];
+ const seen=new Set(),opts=['<option value="">Todas las categorías</option>'];
+ for(const c of db.categories){if(!types.includes(c.type)||seen.has(c.name))continue;seen.add(c.name);opts.push(`<option value="${esc(c.name)}">${esc(categoryLabel(c.name,c.type))}</option>`)}
+ const html=opts.join('');
+ if(cat.dataset.k!==html){cat.innerHTML=html;cat.dataset.k=html;cat.value=seen.has(cc)?cc:''}
+ const ah='<option value="">Todas las cuentas</option>'+db.accounts.map(a=>`<option value="${esc(String(a.id))}">${esc(a.name)}</option>`).join('');
+ if(acc.dataset.k!==ah){acc.innerHTML=ah;acc.dataset.k=ah;acc.value=db.accounts.some(a=>String(a.id)===ac)?ac:''}
+}
 function toggleTransactionOptions() {
  const hidden = $('transactionOptions').classList.toggle('hidden');
  $('transactionOptionsButton').setAttribute('aria-expanded',String(!hidden));
@@ -3776,6 +3829,18 @@ function renderPierreActivity(){
  document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('nav [data-tab]')&&navigator.vibrate)try{navigator.vibrate(8)}catch{}},true);
 })();
 
+// progreso de scroll (0 arriba, 1 abajo) para desvanecer el mes de la cabecera
+(function(){
+ const root=document.documentElement;let tick=false;
+ const reduce=()=>window.__noAnim||matchMedia('(prefers-reduced-motion: reduce)').matches;
+ function upd(){tick=false;const y=Math.max(0,window.scrollY||0);const p=reduce()?(y>40?1:0):Math.max(0,Math.min(1,(y-8)/72));
+  root.style.setProperty('--mf-p',p.toFixed(3));if(p>.55)root.setAttribute('data-mf-scrolled','');else root.removeAttribute('data-mf-scrolled')}
+ const req=()=>{if(!tick){tick=true;requestAnimationFrame(upd)}};
+ addEventListener('scroll',req,{passive:true});addEventListener('resize',req);
+ document.addEventListener('click',()=>setTimeout(upd,60),true);
+ upd();
+})();
+
 show('inicio');if(loadProblem)setTimeout(()=>alert('No se pudieron leer los datos guardados en este dispositivo. Se conservó una copia de recuperación. Antes de registrar algo nuevo, restaura tu última copia de seguridad desde Ajustes.'),400);
 /* PWA update check: preserve financial data and avoid refreshing open forms. */
 (function(){
@@ -3897,6 +3962,24 @@ html[data-theme="dark"]:not([data-skin="pierre"]) #overviewBalanceValue{text-sha
 @media (prefers-reduced-motion: reduce){
   html:not([data-skin="pierre"]) .tab.active, html:not([data-skin="pierre"]) .tab.active .screen-body > *, html:not([data-skin="pierre"]) dialog[open], html:not([data-skin="pierre"]) #toast{animation:none!important}
 }
+html:not([data-theme="dark"]):not([data-skin="pierre"]) nav{background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none}
+/* Más opciones: fondo limpio y cabecera fija (sin franja gris al bajar) */
+html:not([data-skin="pierre"])[data-section="ajustes"] #ajustes .screen-header{position:sticky;top:0;z-index:3}
+html:not([data-theme="dark"]):not([data-skin="pierre"])[data-section="ajustes"]{--page:#fff;background:#fff}
+html:not([data-theme="dark"]):not([data-skin="pierre"])[data-section="ajustes"] #ajustes{background:#fff}
+html:not([data-theme="dark"]):not([data-skin="pierre"])[data-section="ajustes"] #ajustes .card{border:1px solid #ebebf3;box-shadow:0 2px 12px rgba(40,25,90,.05)}
+html:not([data-theme="dark"]):not([data-skin="pierre"])[data-section="ajustes"] #ajustes .screen-header{border-radius:0;box-shadow:none;border-bottom:1px solid #ececf3;background:#fff}
+/* filtros avanzados de transacciones */
+.tx-adv{display:grid;gap:7px;margin:7px 0}
+.tx-adv input,.tx-adv select{width:100%;min-width:0;box-sizing:border-box}
+.tx-adv .tx-date{display:grid;gap:3px;font-size:11px;color:var(--muted,#777);margin:0}
+.tx-adv #fClear{justify-self:start;min-height:34px;padding:0 14px}
+.options-button{position:absolute}
+.options-button[data-active]:not([data-active=""])::after{content:attr(data-active);position:absolute;top:-2px;inset-inline-end:-2px;min-width:16px;height:16px;border-radius:8px;background:#ff3b6b;color:#fff;font:700 10px/16px system-ui,sans-serif;text-align:center;letter-spacing:0}
+/* el mes de la cabecera se desvanece al bajar (y vuelve al subir) */
+html:not([data-skin="pierre"]) .overview-month, html:not([data-skin="pierre"]) .tx-month{opacity:calc(1 - var(--mf-p,0));transform:translateY(calc(var(--mf-p,0) * -16px)) scale(calc(1 - var(--mf-p,0) * .1));filter:blur(calc(var(--mf-p,0) * 6px));will-change:opacity,transform,filter}
+html:not([data-skin="pierre"])[data-mf-scrolled] .overview-month, html:not([data-skin="pierre"])[data-mf-scrolled] .tx-month{pointer-events:none}
+html:not([data-skin="pierre"]) .overview-header{background:color-mix(in srgb,var(--summary-surface) calc(100% - var(--mf-p,0) * 38%),transparent);-webkit-backdrop-filter:blur(calc(var(--mf-p,0) * 16px));backdrop-filter:blur(calc(var(--mf-p,0) * 16px))}
 </style><style id="pierre-skin">/* ===== Tema Pierre (opcional). El diseño original queda intacto; esto solo actúa con data-skin="pierre" ===== */
 html[data-skin="pierre"]{
   color-scheme:dark;
