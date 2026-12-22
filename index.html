@@ -1958,7 +1958,7 @@ html:has(#modal[open][data-kind="account"]){--top-surface:#5b13d0;background-col
       <button type="button" onclick="show('relatorios')"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V11m5 9V5m5 15v-7m5 7V8"/><path d="M2 21h20"/></svg><span>Informes mensuales</span><span aria-hidden="true">›</span></button>
       <button type="button" onclick="show('cierre')"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V11m5 9V5m5 15v-7m5 7V8"/><path d="M2 21h20"/></svg><span>Cierre mensual</span><span aria-hidden="true">›</span></button>
     </div>
-    <div class="card"><h2>Tema visual</h2><div class="theme-choice" aria-label="Diseño del app"><button type="button" data-skin-choice="default" onclick="setSkin('default')">Mis Finanzas</button><button type="button" data-skin-choice="pierre" onclick="setSkin('pierre')">Pierre</button></div><p class="note">Pierre: aspecto con brillo de color, fuente y formas redondeadas. La estructura es la misma. Oscuro por defecto; elige Claro en Apariencia para la versión clara.</p><p class="note">Versión 22/12/2026 06:30 · Pierre claro y oscuro</p></div>
+    <div class="card"><h2>Tema visual</h2><div class="theme-choice" aria-label="Diseño del app"><button type="button" data-skin-choice="default" onclick="setSkin('default')">Mis Finanzas</button><button type="button" data-skin-choice="pierre" onclick="setSkin('pierre')">Pierre</button></div><p class="note">Pierre: aspecto con brillo de color, fuente y formas redondeadas. La estructura es la misma. Oscuro por defecto; elige Claro en Apariencia para la versión clara.</p><p class="note">Versión 22/12/2026 TEST · menú en cruz</p></div>
     <div class="card"><h2>Apariencia</h2><div class="theme-choice" aria-label="Tema del app"><button type="button" data-theme-choice="light" onclick="setTheme('light')">Claro</button><button type="button" data-theme-choice="dark" onclick="setTheme('dark')">Oscuro</button><button type="button" data-theme-choice="auto" onclick="setTheme('auto')">Automático</button></div><p id="themeStatus" class="note theme-status"></p></div>
 
     <div class="card"><h2>Copia de seguridad</h2><p class="note">Tus datos se guardan únicamente en este navegador y dispositivo. Haz copias de seguridad con frecuencia. Si borras los datos de Safari, cambias de dispositivo o eliminas el sitio, puedes perder tus registros.</p><div class="actions"><button class="btn" type="button" onclick="exportData()">Exportar copia</button><button class="btn secondary" type="button" onclick="$('importFile').click()">Restaurar copia</button></div><input id="importFile" type="file" accept="application/json,.json" class="hidden" onchange="importData(event)"></div>
@@ -2029,6 +2029,16 @@ html:has(#modal[open][data-kind="account"]){--top-surface:#5b13d0;background-col
   <button type="button" class="quick-button" aria-label="Nuevo movimiento" onclick="openMainAdd()"><span aria-hidden="true">+</span></button>
   <button type="button" data-tab="presupuesto"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3v19m4-17h13l-2 4.5L21 14H8z"/></svg><span>Presupuesto</span></button><button type="button" data-tab="ajustes"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="4" cy="12" r="1.5" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><circle cx="20" cy="12" r="1.5" fill="currentColor"/></svg><span>Más</span></button>
 </nav>
+<div id="txMenu" aria-hidden="true">
+  <div class="txm-back" onclick="closeTxMenu()"></div>
+  <p class="txm-title">¿Qué quieres ver?</p>
+  <div class="txm-grid" role="menu">
+    <button type="button" class="txm-b txm-accounts" role="menuitem" style="--i:0" onclick="pickTxMenu('accounts')"><span class="txm-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8 12 3l9 5H3M5 8v10M9.5 8v10M14.5 8v10M19 8v10M3 20h18"/></svg></span><b>Cuentas</b></button>
+    <button type="button" class="txm-b txm-income" role="menuitem" style="--i:2" onclick="pickTxMenu('income')"><span class="txm-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></span><b>Ingresos</b></button>
+    <button type="button" class="txm-b txm-expense" role="menuitem" style="--i:1" onclick="pickTxMenu('expense')"><span class="txm-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14m-6-6 6 6 6-6"/></svg></span><b>Gastos</b></button>
+    <button type="button" class="txm-b txm-transfer" role="menuitem" style="--i:3" onclick="pickTxMenu('transfer')"><span class="txm-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h14m-4-4 4 4-4 4M20 16H6m4-4-4 4 4 4"/></svg></span><b>Transferencias</b></button>
+  </div>
+</div>
 <div id="pNav" aria-label="Navegación principal"><div class="p-pill"><button type="button" data-p="home" onclick="show('inicio')" aria-label="Inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg></button><button type="button" data-p="act" onclick="show('movimentos')" aria-label="Movimientos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v14m0 0-3-3m3 3 3-3M17 20V6m0 0-3 3m3-3 3 3"/></svg></button><button type="button" data-p="bud" onclick="show('presupuesto')" aria-label="Presupuesto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3v19m4-17h13l-2 4.5L21 14H8z"/></svg></button></div><button type="button" class="p-fab" onclick="openMainAdd()" aria-label="Nuevo movimiento"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div>
 <dialog id="transactionViewDialog" aria-label="Seleccionar vista de transacciones">
   <button type="button" onclick="closeTransactionView('expense')">Gastos</button>
@@ -3895,6 +3905,23 @@ function renderPierreActivity(){
  document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest(SEL)&&st?.active)e.preventDefault()});
 })();
 
+
+/* menú animado de Transacciones */
+let txMenuTimer=0;
+function openTxMenu(){
+ const m=$('txMenu');clearTimeout(txMenuTimer);
+ m.classList.remove('out','in','float');m.classList.add('open');m.setAttribute('aria-hidden','false');
+ void m.offsetWidth;requestAnimationFrame(()=>{m.classList.add('in');txMenuTimer=setTimeout(()=>m.classList.add('float'),900)});
+ try{navigator.vibrate&&navigator.vibrate(10)}catch{}
+}
+function closeTxMenu(after){
+ const m=$('txMenu');if(!m.classList.contains('open'))return;
+ clearTimeout(txMenuTimer);m.classList.remove('in','float');m.classList.add('out');m.setAttribute('aria-hidden','true');
+ setTimeout(()=>{m.classList.remove('open','out');if(typeof after==='function')after()},window.__noAnim?0:230);
+}
+function pickTxMenu(view){closeTxMenu(()=>changeTransactionView(view,true))}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeTxMenu()});
+document.querySelector('nav [data-tab="movimentos"]').onclick=openTxMenu;
 show('inicio');if(loadProblem)setTimeout(()=>alert('No se pudieron leer los datos guardados en este dispositivo. Se conservó una copia de recuperación. Antes de registrar algo nuevo, restaura tu última copia de seguridad desde Ajustes.'),400);
 /* PWA update check: preserve financial data and avoid refreshing open forms. */
 (function(){
@@ -4255,4 +4282,32 @@ html[data-skin="pierre"][data-theme="light"] .detail-transaction,html[data-skin=
 html[data-skin="pierre"][data-theme="light"][data-section="inicio"]::after{background:linear-gradient(#f3f3f7cc,transparent)}
 html[data-skin="pierre"][data-theme="light"] #modal .entry-hero :not(.entry-type):not(.entry-type *):not([type="submit"]),html[data-skin="pierre"][data-theme="light"] #modal .entry-hero,html[data-skin="pierre"][data-theme="light"] #modal[data-kind="account"] .acc-hero *,html[data-skin="pierre"][data-theme="light"] #modal[data-kind="account"] .acc-hero{color:#111!important}
 html[data-skin="pierre"][data-theme="light"] #modal[data-kind="account"] .acc-hero .acc-pill,html[data-skin="pierre"][data-theme="light"] #modal[data-kind="account"] .acc-hero [class*="chip"]{background:#0000000d}
+/* menú animado de Transacciones */
+#txMenu{position:fixed;inset:0;z-index:40;display:none}
+#txMenu.open{display:block}
+.txm-back{position:absolute;inset:0;background:rgba(8,6,20,.58);-webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3);opacity:0;transition:opacity .28s ease}
+#txMenu.in .txm-back{opacity:1}
+.txm-title{position:absolute;left:0;right:0;top:calc(50% - 222px);text-align:center;color:#fff;font-size:20px;font-weight:600;letter-spacing:-.01em;margin:0;opacity:0;transform:translateY(10px);transition:opacity .3s .12s,transform .4s .12s cubic-bezier(.2,.8,.2,1)}
+#txMenu.in .txm-title{opacity:1;transform:none}
+.txm-grid{position:absolute;left:50%;top:50%;width:min(92vw,352px);transform:translate(-50%,-50%);display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,auto);gap:8px}
+.txm-accounts{grid-area:1/2}.txm-expense{grid-area:2/1}.txm-income{grid-area:2/3}.txm-transfer{grid-area:3/2}
+.txm-b{position:relative;border:0;color:#fff;padding:0;aspect-ratio:1;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font:inherit;cursor:pointer;overflow:hidden;-webkit-tap-highlight-color:transparent;
+ opacity:0;transform:translate(calc((var(--i) - 1.5) * -40px),340px) scale(.2) rotate(calc((var(--i) - 1.5) * 14deg));
+ box-shadow:0 14px 34px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.35)}
+.txm-b::before{content:"";position:absolute;inset:0;background:radial-gradient(120% 90% at 20% 0%,rgba(255,255,255,.38),transparent 55%);pointer-events:none}
+#txMenu.in .txm-b{opacity:1;transform:none;transition:opacity .25s calc(var(--i) * 70ms),transform .62s calc(var(--i) * 70ms) cubic-bezier(.34,1.56,.64,1)}
+#txMenu.in.float .txm-b{animation:txmBob 3.4s ease-in-out infinite alternate;animation-delay:calc(var(--i) * -.8s)}
+#txMenu.out .txm-b{opacity:0;transform:translateY(60px) scale(.5);transition:opacity .16s,transform .2s ease-in}
+#txMenu.out .txm-back{opacity:0;transition:opacity .2s}
+#txMenu.out .txm-title{opacity:0;transition:opacity .12s}
+@keyframes txmBob{from{translate:0 0}to{translate:0 -7px}}
+.txm-b:active{scale:.94}
+.txm-ic{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.22);display:grid;place-items:center;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.35)}
+.txm-ic svg{width:23px;height:23px}
+.txm-b b{font-size:12px;font-weight:650;letter-spacing:-.005em}
+.txm-accounts{background:linear-gradient(145deg,#6a35ee,#a07bff)}
+.txm-income{background:linear-gradient(145deg,#1a9a47,#4ccf73)}
+.txm-expense{background:linear-gradient(145deg,#e0343a,#ff7a70)}
+.txm-transfer{background:linear-gradient(145deg,#1c78dc,#52b0ff)}
+@media (prefers-reduced-motion:reduce){#txMenu.in .txm-b{transition:opacity .1s}#txMenu.in.float .txm-b{animation:none}}
 </style></body></html>
