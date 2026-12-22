@@ -1943,7 +1943,7 @@ html:has(#modal[open][data-kind="account"]){--top-surface:#5b13d0;background-col
       <button type="button" onclick="show('relatorios')"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V11m5 9V5m5 15v-7m5 7V8"/><path d="M2 21h20"/></svg><span>Informes mensuales</span><span aria-hidden="true">›</span></button>
       <button type="button" onclick="show('cierre')"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V11m5 9V5m5 15v-7m5 7V8"/><path d="M2 21h20"/></svg><span>Cierre mensual</span><span aria-hidden="true">›</span></button>
     </div>
-    <div class="card"><h2>Tema visual</h2><div class="theme-choice" aria-label="Diseño del app"><button type="button" data-skin-choice="default" onclick="setSkin('default')">Mis Finanzas</button><button type="button" data-skin-choice="pierre" onclick="setSkin('pierre')">Pierre</button></div><p class="note">Pierre: diseño oscuro con barra flotante y brillo de color. Siempre usa modo oscuro. «Mis Finanzas» es el diseño original.</p><p class="note">Versión 21/12/2026 23:00 · optimizada</p></div>
+    <div class="card"><h2>Tema visual</h2><div class="theme-choice" aria-label="Diseño del app"><button type="button" data-skin-choice="default" onclick="setSkin('default')">Mis Finanzas</button><button type="button" data-skin-choice="pierre" onclick="setSkin('pierre')">Pierre</button></div><p class="note">Pierre: diseño oscuro con barra flotante y brillo de color. Siempre usa modo oscuro. «Mis Finanzas» es el diseño original.</p><p class="note">Versión 21/12/2026 23:45 · negro y neón + efectos</p></div>
     <div class="card"><h2>Apariencia</h2><div class="theme-choice" aria-label="Tema del app"><button type="button" data-theme-choice="light" onclick="setTheme('light')">Claro</button><button type="button" data-theme-choice="dark" onclick="setTheme('dark')">Oscuro</button><button type="button" data-theme-choice="auto" onclick="setTheme('auto')">Automático</button></div><p id="themeStatus" class="note theme-status"></p></div>
 
     <div class="card"><h2>Copia de seguridad</h2><p class="note">Tus datos se guardan únicamente en este navegador y dispositivo. Haz copias de seguridad con frecuencia. Si borras los datos de Safari, cambias de dispositivo o eliminas el sitio, puedes perder tus registros.</p><div class="actions"><button class="btn" type="button" onclick="exportData()">Exportar copia</button><button class="btn secondary" type="button" onclick="$('importFile').click()">Restaurar copia</button></div><input id="importFile" type="file" accept="application/json,.json" class="hidden" onchange="importData(event)"></div>
@@ -2638,7 +2638,7 @@ function plotChart(data,month,type) {
  const max=Math.max(...values,1);
  const x=i=>35+i*310/Math.max(1,count-1);
  const y=value=>185-value/max*155;
- const color='#5419d1';
+ const color=(document.documentElement.dataset.theme==='dark'&&document.documentElement.dataset.skin!=='pierre')?'#39ff6e':'#5419d1';
  const axes=Array.from({length:5},(_,i)=>{
   const value=max*i/4,yy=y(value);
   return `<path class="chart-axis" d="M35 ${yy}H345"/><text x="30" y="${yy+3}" text-anchor="end">${overviewAmountsHidden?'••':esc(new Intl.NumberFormat('es-PY',{notation:'compact',maximumFractionDigits:1}).format(value))}</text>`;
@@ -3764,6 +3764,48 @@ function renderPierreActivity(){
 }
 
 
+// ===== Capa "tech": números que cuentan, pulso al escribir importes, destello al cambiar =====
+(function(){
+ const skinOff=()=>document.documentElement.dataset.skin==='pierre';
+ const reduce=()=>window.__noAnim||matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const NUM=/(\d{1,3}(?:\.\d{3})+|\d+)(,\d+)?/;
+ const parse=t=>{const m=NUM.exec(t);return m?{pre:t.slice(0,m.index),post:t.slice(m.index+m[0].length),n:Number(m[1].replace(/\./g,'')),dec:m[2]||''}:null};
+ const fmt=n=>Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+ const state=new WeakMap();
+ function tween(el,from,to){
+  const st=state.get(el)||{};cancelAnimationFrame(st.raf);
+  const t0=performance.now(),D=Math.min(900,350+Math.log10(Math.abs(to.n-from.n)+10)*110);
+  const ease=x=>1-Math.pow(1-x,3);
+  const step=now=>{
+   const k=Math.min(1,(now-t0)/D),v=from.n+(to.n-from.n)*ease(k);
+   st.writing=true;el.textContent=to.pre+(k<1?fmt(v)+(to.dec?',00'.slice(0,to.dec.length):''):fmt(to.n)+to.dec)+to.post;st.writing=false;
+   if(k<1)st.raf=requestAnimationFrame(step);else{el.classList.remove('mf-flash');void el.offsetWidth;el.classList.add('mf-flash')}
+  };
+  state.set(el,st);st.raf=requestAnimationFrame(step);
+ }
+ function watch(el){
+  if(!el)return;let last=parse(el.textContent);
+  new MutationObserver(()=>{
+   const st=state.get(el)||{};if(st.writing)return;
+   const now=parse(el.textContent);
+   if(skinOff()||reduce()||!now||el.offsetParent===null){last=now;return}
+   const from=last?{n:last.n}:{n:0};last=now;
+   if(from.n===now.n)return;
+   const finalText=el.textContent;st.final=finalText;state.set(el,st);
+   tween(el,from,now);
+  }).observe(el,{childList:true,characterData:true,subtree:true});
+ }
+ ['overviewBalanceValue','overviewIncomeValue','overviewExpenseValue'].forEach(id=>watch(document.getElementById(id)));
+ // pulso al escribir el importe
+ document.addEventListener('input',e=>{
+  if(!e.target||e.target.id!=='fAmount'||reduce()||skinOff())return;
+  const o=document.getElementById('entryAmountText');if(!o)return;
+  o.classList.remove('mf-tick');void o.offsetWidth;o.classList.add('mf-tick');
+ },true);
+ // vibración sutil al tocar la barra inferior (si el dispositivo lo permite)
+ document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('nav [data-tab]')&&navigator.vibrate)try{navigator.vibrate(8)}catch{}},true);
+})();
+
 show('inicio');if(loadProblem)setTimeout(()=>alert('No se pudieron leer los datos guardados en este dispositivo. Se conservó una copia de recuperación. Antes de registrar algo nuevo, restaura tu última copia de seguridad desde Ajustes.'),400);
 /* PWA update check: preserve financial data and avoid refreshing open forms. */
 (function(){
@@ -3813,6 +3855,82 @@ show('inicio');if(loadProblem)setTimeout(()=>alert('No se pudieron leer los dato
 .chart-list-row[role="button"]{cursor:pointer;-webkit-tap-highlight-color:transparent}
 #chartDetailDialog{width:min(92vw,480px);max-height:78dvh;box-sizing:border-box;border:0;border-radius:24px;padding:18px;background:var(--card,#fff);color:var(--text,#20202a);overflow:auto;box-shadow:0 12px 40px #0003}
 #chartDetailDialog::backdrop{background:#0006}.chart-detail-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}.chart-detail-head h2{margin:0 0 5px;font-size:20px}.chart-detail-head button{border:0;border-radius:50%;width:36px;height:36px;background:var(--soft,#eee);color:inherit;flex-shrink:0}.chart-detail-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0;border-top:1px solid #8883;font-size:14px}.chart-detail-row div{min-width:0;overflow-wrap:anywhere}.chart-detail-row small{display:block;opacity:.75;margin-top:5px}.chart-detail-row>span{white-space:nowrap}#chartDetailDialog button:focus{outline:none}
+</style><style id="mf-dark">/* ===== Modo oscuro: negro como color principal, verde neón como secundario. No afecta al tema Pierre. ===== */
+html[data-theme="dark"]:not([data-skin="pierre"]){
+  --page:#000;--surface:#0d0d0d;--ink:#f2f2f2;--muted:#9a9a9a;--line:#232323;--soft:#171717;
+  --accent:#39ff6e;--accent-end:#39ff6e;--shadow:0 3px 14px rgba(0,0,0,.6);
+  --neon:#39ff6e;--on-neon:#02150a;--neon-glow:rgba(57,255,110,.38);--ink-black:#0a0a0a;
+}
+html[data-theme="dark"]:not([data-skin="pierre"]) .btn:not(.secondary):not(.danger){background:var(--neon);color:var(--on-neon);box-shadow:0 0 18px var(--neon-glow)}
+html[data-theme="dark"]:not([data-skin="pierre"]) .fill, html[data-theme="dark"]:not([data-skin="pierre"]) .weekly-fill{background:linear-gradient(90deg,#13a843,#39ff6e);box-shadow:0 0 12px var(--neon-glow)}
+html[data-theme="dark"]:not([data-skin="pierre"]) nav{box-shadow:0 -6px 30px rgba(0,0,0,.7)}
+html[data-theme="dark"]:not([data-skin="pierre"]) .quick-button, html[data-theme="dark"]:not([data-skin="pierre"]) .quick-close{background:var(--neon);color:var(--on-neon);box-shadow:0 0 22px var(--neon-glow)}
+html[data-theme="dark"]:not([data-skin="pierre"]) #quickMenu::backdrop{background:rgba(0,0,0,.78)}
+html[data-theme="dark"]:not([data-skin="pierre"]) dialog::backdrop{background:rgba(0,0,0,.68)}
+html[data-theme="dark"]:not([data-skin="pierre"]) .dialog-header{background:var(--ink-black);border-bottom:1px solid var(--line)}
+html[data-theme="dark"]:not([data-skin="pierre"]) #modal[data-kind="income"]{--entry-category:var(--neon)}
+html[data-theme="dark"]:not([data-skin="pierre"]):not([data-tx-view="expense"]):not([data-tx-view="income"]){--tx-color:var(--ink-black);--tx-tint:var(--neon);--tx-label-color:var(--neon)}
+html[data-theme="dark"]:not([data-skin="pierre"]) .tx-category-icon{background:#222}
+html[data-theme="dark"]:not([data-skin="pierre"])[data-section="graficos"]{--top-surface:var(--ink-black);background:var(--ink-black)}
+html[data-theme="dark"]:not([data-skin="pierre"]) #graficos{background:var(--ink-black)}
+html[data-theme="dark"]:not([data-skin="pierre"]) .chart-toolbar button{background:var(--neon);color:var(--on-neon);border-color:transparent}
+html[data-theme="dark"]:not([data-skin="pierre"]) .chart-type-tabs button[aria-pressed="true"]{color:var(--neon)}
+html[data-theme="dark"]:not([data-skin="pierre"]) .chart-group-tabs button[aria-pressed="true"]{background:var(--neon);color:var(--on-neon)}
+html[data-theme="dark"]:not([data-skin="pierre"]) .home-editor-switch input:checked + span{background:var(--neon)}
+html[data-theme="dark"]:not([data-skin="pierre"])[data-section="presupuesto"]{--top-surface:var(--ink-black)}
+html[data-theme="dark"]:not([data-skin="pierre"]) #fixedExpenseDialog{--entry-hero:var(--ink-black);--entry-accent:#0f8f3a;--entry-cancel:#2a2a2a;--entry-category:var(--neon)}
+html[data-theme="dark"]:not([data-skin="pierre"]) .expense-picker-icon.fixed{color:var(--neon)}
+html[data-theme="dark"]:not([data-skin="pierre"]) #monthPickerGrid button[aria-pressed="true"]{background:var(--neon);color:var(--on-neon)}
+html[data-theme="dark"]:not([data-skin="pierre"]):has(#modal[open][data-kind="account"]){--top-surface:var(--ink-black);background-color:var(--ink-black)}
+html[data-theme="dark"]:not([data-skin="pierre"]) #modal[data-kind="account"]::backdrop{background:var(--ink-black)}
+html[data-theme="dark"]:not([data-skin="pierre"]) #modal[data-kind="account"] .acc-hero{background:linear-gradient(160deg,#000,#121212);border-bottom:1px solid var(--line)}
+html[data-theme="dark"]:not([data-skin="pierre"]) #modal[data-kind="account"] .acc-icon{box-shadow:0 0 28px var(--neon-glow)}
+html[data-theme="dark"]:not([data-skin="pierre"]) #modal[data-kind="account"] .acc-bank[aria-pressed="true"]{box-shadow:0 0 14px var(--neon-glow),inset 0 0 0 1.5px var(--neon)}
+html[data-theme="dark"]:not([data-skin="pierre"]) #modal[data-kind="account"] .acc-bank[aria-pressed="true"]::after{background:var(--neon) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2302150a' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 12.5 4 4 8-9'/%3E%3C/svg%3E") center/11px no-repeat}
+html[data-theme="dark"]:not([data-skin="pierre"]) #modal[data-kind="account"] .acc-seg button[aria-pressed="true"]{box-shadow:0 0 10px var(--neon-glow)}
+</style><style id="mf-tech">/* ===== Capa "tech": movimiento y fluidez (no afecta al tema Pierre) ===== */
+@keyframes mfIn{from{opacity:0;transform:translateY(18px) scale(.985);filter:blur(8px)}to{opacity:1;transform:none;filter:none}}
+@keyframes mfRise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+@keyframes mfSheet{from{opacity:0;translate:0 7%;scale:.97}to{opacity:1;translate:0 0;scale:1}}
+@keyframes mfToast{0%{opacity:0;transform:translateX(-50%) translateY(18px) scale(.9)}60%{opacity:1;transform:translateX(-50%) translateY(-3px) scale(1.02)}100%{opacity:1;transform:translateX(-50%) translateY(0) scale(1)}}
+@keyframes mfTick{0%{transform:scale(1)}40%{transform:scale(1.07);text-shadow:0 0 18px var(--neon-glow,rgba(255,255,255,.5))}100%{transform:scale(1)}}
+@keyframes mfFlash{0%{text-shadow:0 0 0 transparent}35%{text-shadow:0 0 16px var(--neon-glow,rgba(91,19,208,.45))}100%{text-shadow:0 0 0 transparent}}
+@keyframes mfGlowLine{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+html:not([data-skin="pierre"]) .tab.active{animation:mfIn .4s cubic-bezier(.2,.8,.2,1) backwards}
+html:not([data-skin="pierre"]) .tab.active .screen-body > *{animation:mfRise .55s cubic-bezier(.2,.8,.2,1) backwards}
+html:not([data-skin="pierre"]) .tab.active .screen-body > :nth-child(2){animation-delay:.05s}
+html:not([data-skin="pierre"]) .tab.active .screen-body > :nth-child(3){animation-delay:.1s}
+html:not([data-skin="pierre"]) .tab.active .screen-body > :nth-child(4){animation-delay:.15s}
+html:not([data-skin="pierre"]) .tab.active .screen-body > :nth-child(5){animation-delay:.2s}
+html:not([data-skin="pierre"]) .tab.active .screen-body > :nth-child(6){animation-delay:.25s}
+html:not([data-skin="pierre"]) .tab.active .screen-body > :nth-child(n+7){animation-delay:.3s}
+html:not([data-skin="pierre"]) dialog[open]:not(#quickMenu):not(#transactionViewDialog):not(#budgetViewDialog){animation:mfSheet .38s cubic-bezier(.2,.9,.25,1) backwards}
+html:not([data-skin="pierre"]) dialog::backdrop{backdrop-filter:blur(7px) saturate(1.2);-webkit-backdrop-filter:blur(7px) saturate(1.2)}
+html:not([data-skin="pierre"]) #toast[style*="block"], html:not([data-skin="pierre"]) #toast.show{animation:mfToast .42s cubic-bezier(.2,.9,.3,1.2) both}
+html:not([data-skin="pierre"]) nav{background:color-mix(in srgb,var(--surface) 78%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5)}
+html:not([data-skin="pierre"]) nav [data-tab]{transition:color .25s ease,transform .18s ease}
+html:not([data-skin="pierre"]) nav [data-tab]:active{transform:scale(.9)}
+html:not([data-skin="pierre"]) nav [data-tab].active svg{filter:drop-shadow(0 0 6px var(--neon-glow,rgba(91,19,208,.4)));transition:transform .3s cubic-bezier(.3,1.5,.5,1);transform:translateY(-1px) scale(1.12)}
+html:not([data-skin="pierre"]) .btn, html:not([data-skin="pierre"]) .link-button, html:not([data-skin="pierre"]) .quick-button{transition:transform .15s ease,box-shadow .25s ease,filter .2s ease}
+html:not([data-skin="pierre"]) .btn:active{transform:scale(.96);filter:brightness(1.12)}
+html:not([data-skin="pierre"]) .row, html:not([data-skin="pierre"]) .home-account-identity{transition:transform .18s ease,background-color .25s ease}
+html:not([data-skin="pierre"]) .row:active{transform:scale(.985)}
+html:not([data-skin="pierre"]) #overviewBalanceValue, html:not([data-skin="pierre"]) #overviewIncomeValue, html:not([data-skin="pierre"]) #overviewExpenseValue, html:not([data-skin="pierre"]) #entryAmountText{font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+html:not([data-skin="pierre"]) .mf-flash{animation:mfFlash .9s ease-out}
+html:not([data-skin="pierre"]) .mf-tick{display:inline-block;animation:mfTick .22s ease-out}
+html:not([data-skin="pierre"]) .progress, html:not([data-skin="pierre"]) .weekly-bar{overflow:hidden}
+html:not([data-skin="pierre"]) .fill, html:not([data-skin="pierre"]) .weekly-fill{transition:width .8s cubic-bezier(.2,.8,.2,1)}
+/* modo oscuro: atmósfera tech */
+html[data-theme="dark"]:not([data-skin="pierre"]) body{background:radial-gradient(130% 55% at 50% -12%,rgba(57,255,110,.13),transparent 62%),var(--page)}
+html[data-theme="dark"]:not([data-skin="pierre"]) .card{background:linear-gradient(180deg,#121212,#0b0b0b);border:1px solid #1e1e1e;box-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 6px 22px rgba(0,0,0,.45)}
+html[data-theme="dark"]:not([data-skin="pierre"]) input:focus, html[data-theme="dark"]:not([data-skin="pierre"]) select:focus{border-color:var(--neon);box-shadow:0 0 0 3px rgba(57,255,110,.16),0 0 18px rgba(57,255,110,.22);transition:box-shadow .25s ease,border-color .25s ease}
+html[data-theme="dark"]:not([data-skin="pierre"]) nav{border-top:1px solid rgba(57,255,110,.2);background:rgba(6,6,6,.74)}
+html[data-theme="dark"]:not([data-skin="pierre"]) nav [data-tab].active{box-shadow:inset 0 0 0 1px rgba(57,255,110,.35),0 0 18px rgba(57,255,110,.18)}
+html[data-theme="dark"]:not([data-skin="pierre"]) .entry-hero{background-image:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.07) 50%,transparent 70%);background-size:240% 100%;animation:mfGlowLine 7s ease-in-out infinite}
+html[data-theme="dark"]:not([data-skin="pierre"]) #overviewBalanceValue{text-shadow:0 0 26px rgba(57,255,110,.28)}
+@media (prefers-reduced-motion: reduce){
+  html:not([data-skin="pierre"]) .tab.active, html:not([data-skin="pierre"]) .tab.active .screen-body > *, html:not([data-skin="pierre"]) dialog[open], html:not([data-skin="pierre"]) #toast, html:not([data-skin="pierre"]) .entry-hero{animation:none!important}
+}
 </style><style id="pierre-skin">/* ===== Tema Pierre (opcional). El diseño original queda intacto; esto solo actúa con data-skin="pierre" ===== */
 html[data-skin="pierre"]{
   color-scheme:dark;
