@@ -1842,20 +1842,20 @@ html:has(#modal[open][data-kind="account"]){--top-surface:#5b13d0;background-col
         <select id="filterType" aria-label="Filtrar por tipo" onchange="changeTransactionView(this.value)"><option value="accounts">Cuentas</option><option value="all">Todos los movimientos</option><option value="expense">Gastos</option><option value="income">Ingresos</option><option value="transfer">Transferencias</option></select>
       </div>
       <div id="txAdvFilters" class="tx-adv hidden">
-        <input id="fSearch" type="search" placeholder="Buscar por texto…" aria-label="Buscar" oninput="render()">
+        <input id="tfSearch" type="search" placeholder="Buscar por texto…" aria-label="Buscar" oninput="render()">
         <div class="filters">
-          <select id="fCategory" aria-label="Filtrar por categoría" onchange="render()"></select>
-          <select id="fAccount" aria-label="Filtrar por cuenta" onchange="render()"></select>
+          <select id="tfCategory" aria-label="Filtrar por categoría" onchange="render()"></select>
+          <select id="tfAccount" aria-label="Filtrar por cuenta" onchange="render()"></select>
         </div>
         <div class="filters">
-          <label class="tx-date">Desde<input id="fFrom" type="date" onchange="render()"></label>
-          <label class="tx-date">Hasta<input id="fTo" type="date" onchange="render()"></label>
+          <label class="tx-date">Desde<input id="tfFrom" type="date" onchange="render()"></label>
+          <label class="tx-date">Hasta<input id="tfTo" type="date" onchange="render()"></label>
         </div>
         <div class="filters">
-          <select id="fStatus" aria-label="Filtrar por estado" onchange="render()"><option value="">Todos los estados</option><option value="done">Realizados</option><option value="pending">Pendientes</option></select>
-          <select id="fSort" aria-label="Ordenar" onchange="render()"><option value="date">Más recientes</option><option value="old">Más antiguos</option><option value="big">Mayor monto</option><option value="small">Menor monto</option></select>
+          <select id="tfStatus" aria-label="Filtrar por estado" onchange="render()"><option value="">Todos los estados</option><option value="done">Realizados</option><option value="pending">Pendientes</option></select>
+          <select id="tfSort" aria-label="Ordenar" onchange="render()"><option value="date">Más recientes</option><option value="old">Más antiguos</option><option value="big">Mayor monto</option><option value="small">Menor monto</option></select>
         </div>
-        <button id="fClear" type="button" class="btn secondary" onclick="clearTxFilters()">Limpiar filtros</button>
+        <button id="tfClear" type="button" class="btn secondary" onclick="clearTxFilters()">Limpiar filtros</button>
       </div>
       <label id="txPeriodFilter" class="checkbox-line"><input id="allPeriods" type="checkbox" onchange="render()"> Mostrar transacciones de todos los meses</label>
       <button id="txAccountDetails" type="button" class="btn secondary hidden" onclick="openHomeDetail('accounts')">Detalle de cuentas</button>
@@ -1958,7 +1958,7 @@ html:has(#modal[open][data-kind="account"]){--top-surface:#5b13d0;background-col
       <button type="button" onclick="show('relatorios')"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V11m5 9V5m5 15v-7m5 7V8"/><path d="M2 21h20"/></svg><span>Informes mensuales</span><span aria-hidden="true">›</span></button>
       <button type="button" onclick="show('cierre')"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V11m5 9V5m5 15v-7m5 7V8"/><path d="M2 21h20"/></svg><span>Cierre mensual</span><span aria-hidden="true">›</span></button>
     </div>
-    <div class="card"><h2>Tema visual</h2><div class="theme-choice" aria-label="Diseño del app"><button type="button" data-skin-choice="default" onclick="setSkin('default')">Mis Finanzas</button><button type="button" data-skin-choice="pierre" onclick="setSkin('pierre')">Pierre</button></div><p class="note">Pierre: aspecto con brillo de color, fuente y formas redondeadas. La estructura es la misma. Oscuro por defecto; elige Claro en Apariencia para la versión clara.</p><p class="note">Versión 22/12/2026 TEST · menú en cruz</p></div>
+    <div class="card"><h2>Tema visual</h2><div class="theme-choice" aria-label="Diseño del app"><button type="button" data-skin-choice="default" onclick="setSkin('default')">Mis Finanzas</button><button type="button" data-skin-choice="pierre" onclick="setSkin('pierre')">Pierre</button></div><p class="note">Pierre: aspecto con brillo de color, fuente y formas redondeadas. La estructura es la misma. Oscuro por defecto; elige Claro en Apariencia para la versión clara.</p><p class="note">Versión 22/12/2026 23/12/2026 · registro de ingresos corregido</p></div>
     <div class="card"><h2>Apariencia</h2><div class="theme-choice" aria-label="Tema del app"><button type="button" data-theme-choice="light" onclick="setTheme('light')">Claro</button><button type="button" data-theme-choice="dark" onclick="setTheme('dark')">Oscuro</button><button type="button" data-theme-choice="auto" onclick="setTheme('auto')">Automático</button></div><p id="themeStatus" class="note theme-status"></p></div>
 
     <div class="card"><h2>Copia de seguridad</h2><p class="note">Tus datos se guardan únicamente en este navegador y dispositivo. Haz copias de seguridad con frecuencia. Si borras los datos de Safari, cambias de dispositivo o eliminas el sitio, puedes perder tus registros.</p><div class="actions"><button class="btn" type="button" onclick="exportData()">Exportar copia</button><button class="btn secondary" type="button" onclick="$('importFile').click()">Restaurar copia</button></div><input id="importFile" type="file" accept="application/json,.json" class="hidden" onchange="importData(event)"></div>
@@ -3150,7 +3150,7 @@ function show(tab) {
 }
 document.querySelectorAll('nav [data-tab]').forEach(button=>button.onclick=()=>show(button.dataset.tab));
 
-function txFilterState(){return{q:normalizeDetailText($('fSearch').value||''),cat:$('fCategory').value,acc:$('fAccount').value,from:$('fFrom').value,to:$('fTo').value,st:$('fStatus').value,sort:$('fSort').value}}
+function txFilterState(){return{q:normalizeDetailText($('tfSearch').value||''),cat:$('tfCategory').value,acc:$('tfAccount').value,from:$('tfFrom').value,to:$('tfTo').value,st:$('tfStatus').value,sort:$('tfSort').value}}
 function txMatches(t,F){
  if(F.cat&&t.category!==F.cat)return false;
  if(F.acc&&String(t.accountId)!==F.acc&&String(t.toAccountId)!==F.acc)return false;
@@ -3168,11 +3168,11 @@ function txApplySort(rows,sort){
 function txFilterBadge(F){
  const n=[F.q,F.cat,F.acc,F.from,F.to,F.st].filter(Boolean).length+(F.sort&&F.sort!=='date'?1:0);
  const b=$('transactionOptionsButton');b.dataset.active=n?String(n):'';
- $('fClear').hidden=!n;
+ $('tfClear').hidden=!n;
 }
-function clearTxFilters(){for(const id of ['fSearch','fCategory','fAccount','fFrom','fTo','fStatus'])$(id).value='';$('fSort').value='date';render()}
+function clearTxFilters(){for(const id of ['tfSearch','tfCategory','tfAccount','tfFrom','tfTo','tfStatus'])$(id).value='';$('tfSort').value='date';render()}
 function fillTxFilterOptions(view){
- const cat=$('fCategory'),acc=$('fAccount');
+ const cat=$('tfCategory'),acc=$('tfAccount');
  const cc=cat.value,ac=acc.value;
  const types=view==='expense'||view==='income'?[view]:['expense','income'];
  const seen=new Set(),opts=['<option value="">Todas las categorías</option>'];
@@ -4054,7 +4054,7 @@ html:not([data-theme="dark"]):not([data-skin="pierre"])[data-section="ajustes"] 
 .tx-adv{display:grid;gap:7px;margin:7px 0}
 .tx-adv input,.tx-adv select{width:100%;min-width:0;box-sizing:border-box}
 .tx-adv .tx-date{display:grid;gap:3px;font-size:11px;color:var(--muted,#777);margin:0}
-.tx-adv #fClear{justify-self:start;min-height:34px;padding:0 14px}
+.tx-adv #tfClear{justify-self:start;min-height:34px;padding:0 14px}
 .options-button{position:absolute}
 .options-button[data-active]:not([data-active=""])::after{content:attr(data-active);position:absolute;top:-2px;inset-inline-end:-2px;min-width:16px;height:16px;border-radius:8px;background:#ff3b6b;color:#fff;font:700 10px/16px system-ui,sans-serif;text-align:center;letter-spacing:0}
 /* la barra superior (moneda/perfil, vista y opciones) se desvanece igual */
