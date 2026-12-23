@@ -1908,7 +1908,7 @@ html:has(#modal[open][data-kind="account"]){--top-surface:#5b13d0;background-col
 <section id="presupuesto" class="tab" aria-label="Presupuesto">
   <header class="tx-header">
     <div class="tx-toolbar">
-      <h1><button id="budgetViewButton" class="tx-view-button" type="button" aria-haspopup="dialog" onclick="$('budgetViewDialog').showModal()"><span id="budgetViewText">Presupuesto semanal</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 8 8 8 8-8"/></svg></button></h1>
+      <h1><button id="budgetViewButton" class="tx-view-button" type="button" aria-haspopup="dialog" onclick="$('budgetViewDialog').showModal()"><span id="budgetViewText">Presupuesto</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 8 8 8 8-8"/></svg></button></h1>
       <button id="budgetOptionsButton" class="options-button" type="button" aria-label="Opciones de presupuesto" aria-expanded="false" onclick="toggleBudgetOptions()"><span aria-hidden="true">•••</span></button>
     </div>
     <div class="period tx-month">
@@ -1919,9 +1919,9 @@ html:has(#modal[open][data-kind="account"]){--top-surface:#5b13d0;background-col
   </header>
   <div class="transaction-panel">
     <div id="budgetSummary" class="transaction-summary"></div>
-    <div id="budgetOptions" class="transaction-options hidden"><button type="button" class="btn secondary" onclick="addBudgetItem()">Crear nuevo</button><p class="note">El control semanal es independiente de los saldos. Los gastos fijos se descuentan únicamente al confirmar su pago.</p></div>
-    <div class="section-line budget-actions"><h2 id="budgetHeading">Límites semanales</h2><button id="budgetAdd" type="button" class="btn" onclick="addBudgetItem()">+ Límite</button></div>
-    <div id="weeklyBudgetPane"><p class="note">Cada límite dura 7 días desde su creación y conserva su propio registro de gastos, independientemente del mes seleccionado.</p><div id="weeklyLimits"></div></div>
+    <div id="budgetOptions" class="transaction-options hidden"><button type="button" class="btn secondary" onclick="addBudgetItem()">Crear nuevo</button><p class="note">El presupuesto semanal es independiente de los saldos. Los gastos fijos se descuentan únicamente al confirmar su pago.</p></div>
+    <div class="section-line budget-actions"><h2 id="budgetHeading">Presupuesto</h2><button id="budgetAdd" type="button" class="btn" onclick="addBudgetItem()">+ Presupuesto</button></div>
+    <div id="weeklyBudgetPane"><h3 class="tx-day">Presupuesto mensual</h3><p class="note">Se descuenta por completo del disponible y lo que registres aquí cuenta en gastos, balance y saldo. Sigue el período de cierre seleccionado.</p><div id="monthlyBudgets"></div><h3 class="tx-day">Presupuesto semanal</h3><p class="note">Cada presupuesto dura 7 días desde su creación, es aparte y no resta nada del balance ni del saldo total.</p><div id="weeklyLimits"></div></div>
     <div id="fixedBudgetPane" hidden><p class="note">Vencimientos hasta el final del mes seleccionado, incluidos los pendientes anteriores. El pago se registra en la fecha de hoy.</p><div id="fixedExpenses"></div></div>
   </div>
 </section>
@@ -1958,7 +1958,7 @@ html:has(#modal[open][data-kind="account"]){--top-surface:#5b13d0;background-col
       <button type="button" onclick="show('relatorios')"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V11m5 9V5m5 15v-7m5 7V8"/><path d="M2 21h20"/></svg><span>Informes mensuales</span><span aria-hidden="true">›</span></button>
       <button type="button" onclick="show('cierre')"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V11m5 9V5m5 15v-7m5 7V8"/><path d="M2 21h20"/></svg><span>Cierre mensual</span><span aria-hidden="true">›</span></button>
     </div>
-    <div class="card"><h2>Tema visual</h2><div class="theme-choice" aria-label="Diseño del app"><button type="button" data-skin-choice="default" onclick="setSkin('default')">Mis Finanzas</button><button type="button" data-skin-choice="pierre" onclick="setSkin('pierre')">Pierre</button></div><p class="note">Pierre: aspecto con brillo de color, fuente y formas redondeadas. La estructura es la misma. Oscuro por defecto; elige Claro en Apariencia para la versión clara.</p><p class="note">Versión 22/12/2026 23/12/2026 · importes con puntos al escribir</p></div>
+    <div class="card"><h2>Tema visual</h2><div class="theme-choice" aria-label="Diseño del app"><button type="button" data-skin-choice="default" onclick="setSkin('default')">Mis Finanzas</button><button type="button" data-skin-choice="pierre" onclick="setSkin('pierre')">Pierre</button></div><p class="note">Pierre: aspecto con brillo de color, fuente y formas redondeadas. La estructura es la misma. Oscuro por defecto; elige Claro en Apariencia para la versión clara.</p><p class="note">Versión 22/12/2026 23/12/2026 · presupuesto y gastos fijos sin fecha</p></div>
     <div class="card"><h2>Apariencia</h2><div class="theme-choice" aria-label="Tema del app"><button type="button" data-theme-choice="light" onclick="setTheme('light')">Claro</button><button type="button" data-theme-choice="dark" onclick="setTheme('dark')">Oscuro</button><button type="button" data-theme-choice="auto" onclick="setTheme('auto')">Automático</button></div><p id="themeStatus" class="note theme-status"></p></div>
 
     <div class="card"><h2>Copia de seguridad</h2><p class="note">Tus datos se guardan únicamente en este navegador y dispositivo. Haz copias de seguridad con frecuencia. Si borras los datos de Safari, cambias de dispositivo o eliminas el sitio, puedes perder tus registros.</p><div class="actions"><button class="btn" type="button" onclick="exportData()">Exportar copia</button><button class="btn secondary" type="button" onclick="$('importFile').click()">Restaurar copia</button></div><input id="importFile" type="file" accept="application/json,.json" class="hidden" onchange="importData(event)"></div>
@@ -2047,7 +2047,7 @@ html:has(#modal[open][data-kind="account"]){--top-surface:#5b13d0;background-col
   <button type="button" onclick="closeTransactionView('accounts')">Cuentas</button>
   <button type="button" onclick="closeTransactionView()">Cancelar</button>
 </dialog>
-<dialog id="budgetViewDialog" aria-label="Seleccionar vista de presupuesto"><button type="button" onclick="closeBudgetView('weekly')">Presupuesto semanal</button><button type="button" onclick="closeBudgetView('fixed')">Gastos fijos</button><button type="button" onclick="closeBudgetView()">Cancelar</button></dialog>
+<dialog id="budgetViewDialog" aria-label="Seleccionar vista de presupuesto"><button type="button" onclick="closeBudgetView('weekly')">Presupuesto</button><button type="button" onclick="closeBudgetView('fixed')">Gastos fijos</button><button type="button" onclick="closeBudgetView()">Cancelar</button></dialog>
 <dialog id="fixedExpenseDialog" class="weekly-dialog" aria-labelledby="fixedExpenseTitle"><form id="fixedExpenseForm"><h2 id="fixedExpenseTitle" hidden>Nuevo gasto fijo</h2><div id="fixedExpenseFields"></div><div class="actions"><button type="button" class="btn secondary" onclick="$('fixedExpenseDialog').close()">Cancelar</button><button type="submit" class="btn">Guardar</button></div></form></dialog>
 <dialog id="quickMenu" aria-label="Nuevo movimiento">
   <div class="quick-actions" id="quickOriginalActions">
@@ -2066,6 +2066,8 @@ html:has(#modal[open][data-kind="account"]){--top-surface:#5b13d0;background-col
 </dialog>
 <dialog id="pendingList"><header class="pending-head"><div class="pending-toolbar"><button aria-label="Volver" onclick="$('pendingList').close()">‹</button><span class="pending-title">Pendientes</span><button aria-label="Cerrar" onclick="$('pendingList').close()">×</button></div><div class="pending-month"><button aria-label="Mes anterior" onclick="shiftPendingMonth(-1)">‹</button><span id="pendingMonthText"></span><button aria-label="Mes siguiente" onclick="shiftPendingMonth(1)">›</button></div></header><div class="pending-sheet"><div id="pendingSummary" class="transaction-summary"></div><div id="pendingRows"></div></div><footer class="pending-footer"><button aria-label="Nuevo pendiente" onclick="$('pendingList').close();openTransaction(undefined,'pending')">+</button></footer></dialog><div id="toast" role="status"></div>
 <dialog id="modal" aria-labelledby="modalTitle"><header class="dialog-header"><h2 id="modalTitle"></h2></header><form id="form" onsubmit="saveForm(event)"><div id="formFields"></div><div class="actions"><button type="submit" class="btn">Guardar</button><button type="button" class="btn secondary" onclick="$('modal').close()">Cancelar</button><button type="button" class="btn danger hidden" id="deleteBtn" onclick="deleteCurrent()">Eliminar</button></div></form></dialog>
+<dialog id="budgetKindDialog" class="weekly-dialog" aria-label="Nuevo presupuesto"><form method="dialog"><h2>Nuevo presupuesto</h2><p class="note">El mensual se descuenta del disponible y cuenta en tus gastos y balance. El semanal es aparte y no toca tus saldos.</p><div class="actions" style="flex-direction:column;align-items:stretch;gap:10px"><button type="button" class="btn" onclick="chooseBudgetKind('monthly')">Presupuesto mensual</button><button type="button" class="btn" onclick="chooseBudgetKind('weekly')">Presupuesto semanal</button><button type="button" class="btn secondary" onclick="$('budgetKindDialog').close()">Cancelar</button></div></form></dialog>
+<dialog id="mbDialog" class="weekly-dialog" aria-labelledby="mbTitle"><form id="mbForm"><h2 id="mbTitle">Nuevo presupuesto mensual</h2><div id="mbFields"></div><div class="actions"><button type="button" class="btn secondary" onclick="$('mbDialog').close()">Cancelar</button><button type="submit" class="btn">Guardar</button></div></form></dialog>
 <dialog id="weeklyDialog" class="weekly-dialog" aria-labelledby="weeklyDialogTitle"><form id="weeklyForm"><h2 id="weeklyDialogTitle">Nuevo límite semanal</h2><div id="weeklyFields"></div><div class="actions"><button type="button" class="btn secondary" onclick="document.getElementById('weeklyDialog').close()">Cancelar</button><button type="submit" class="btn">Guardar</button></div></form></dialog>
 <script>
 const THEME_KEY='minhas_financas_theme_v2';const SKIN_KEY='mf_skin';function setSkin(v){try{localStorage.setItem(SKIN_KEY,v)}catch{}applyTheme();paintGreeting();if(typeof show==='function')show('inicio')}function paintGreeting(){const g=document.getElementById('pierreGreeting');if(g){const h=new Date().getHours();g.textContent=(h<12?'Buenos días':h<19?'Buenas tardes':'Buenas noches')+', Balal'}document.querySelectorAll('[data-skin-choice]').forEach(x=>{const on=(localStorage.getItem(SKIN_KEY)==='pierre')===(x.dataset.skinChoice==='pierre');x.classList.toggle('selected',on);x.setAttribute('aria-pressed',String(on))})}
@@ -2084,7 +2086,7 @@ applyTheme();paintGreeting();
 const pendingColorObserver = new MutationObserver(syncTopColor);
 for (const id of ['pendingList','modal']) pendingColorObserver.observe(document.getElementById(id), {attributes:true,attributeFilter:['open','data-kind']});
 const isRealized = transaction => transaction.type==='transfer'||transaction.realized!==false;
-const KEY='minhas_financas_v1';const defaults={accounts:[],transactions:[],categories:[{name:'Salário',type:'income'},{name:'Atendimentos',type:'income'},{name:'Outras receitas',type:'income'},{name:'Alimentação',type:'expense'},{name:'Transporte',type:'expense'},{name:'Moradia',type:'expense'},{name:'Saúde',type:'expense'},{name:'Lazer',type:'expense'},{name:'Compras',type:'expense'},{name:'Outras despesas',type:'expense'}]};let db,loadProblem=false;try{const raw=localStorage.getItem(KEY),parsed=raw?JSON.parse(raw):null;if(parsed&&(typeof parsed!=='object'||!Array.isArray(parsed.accounts)||!Array.isArray(parsed.transactions)))throw Error('datos inválidos');db=parsed||structuredClone(defaults);if(!Array.isArray(db.categories))db.categories=structuredClone(defaults.categories)}catch{loadProblem=true;try{const raw=localStorage.getItem(KEY);if(raw&&!localStorage.getItem(KEY+'_recovery'))localStorage.setItem(KEY+'_recovery',raw)}catch{}db=structuredClone(defaults)}if(!Array.isArray(db.weeklyBudgets))db.weeklyBudgets=[];if(!Array.isArray(db.fixedExpenses))db.fixedExpenses=[];let mode='',editing=null;const $=id=>document.getElementById(id),uid=()=>crypto.randomUUID?.()||String(Date.now()+Math.random()),today=()=>new Date().toLocaleDateString('en-CA'),monthNow=()=>today().slice(0,7),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),money=(n,c)=>c==='PYG'?new Intl.NumberFormat('es-PY',{maximumFractionDigits:0,useGrouping:'always'}).format(n||0)+' gs':new Intl.NumberFormat('pt-BR',{style:'currency',currency:c}).format(n||0),save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch{alert('No se pudo guardar. Comprueba el espacio de almacenamiento disponible.')}render()},toast=s=>{let t=$('toast');t.textContent=s;t.style.display='block';setTimeout(()=>t.style.display='none',2500)},account=id=>db.accounts.find(a=>a.id===id),balance=(a,month=monthInput.value||monthNow())=>Number(a.initial||0)+db.transactions.reduce((sum,t)=>{
+const KEY='minhas_financas_v1';const defaults={accounts:[],transactions:[],categories:[{name:'Salário',type:'income'},{name:'Atendimentos',type:'income'},{name:'Outras receitas',type:'income'},{name:'Alimentação',type:'expense'},{name:'Transporte',type:'expense'},{name:'Moradia',type:'expense'},{name:'Saúde',type:'expense'},{name:'Lazer',type:'expense'},{name:'Compras',type:'expense'},{name:'Outras despesas',type:'expense'}]};let db,loadProblem=false;try{const raw=localStorage.getItem(KEY),parsed=raw?JSON.parse(raw):null;if(parsed&&(typeof parsed!=='object'||!Array.isArray(parsed.accounts)||!Array.isArray(parsed.transactions)))throw Error('datos inválidos');db=parsed||structuredClone(defaults);if(!Array.isArray(db.categories))db.categories=structuredClone(defaults.categories)}catch{loadProblem=true;try{const raw=localStorage.getItem(KEY);if(raw&&!localStorage.getItem(KEY+'_recovery'))localStorage.setItem(KEY+'_recovery',raw)}catch{}db=structuredClone(defaults)}if(!Array.isArray(db.weeklyBudgets))db.weeklyBudgets=[];if(!Array.isArray(db.fixedExpenses))db.fixedExpenses=[];if(!Array.isArray(db.monthlyBudgets))db.monthlyBudgets=[];let mode='',editing=null;const $=id=>document.getElementById(id),uid=()=>crypto.randomUUID?.()||String(Date.now()+Math.random()),today=()=>new Date().toLocaleDateString('en-CA'),monthNow=()=>today().slice(0,7),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),money=(n,c)=>c==='PYG'?new Intl.NumberFormat('es-PY',{maximumFractionDigits:0,useGrouping:'always'}).format(n||0)+' gs':new Intl.NumberFormat('pt-BR',{style:'currency',currency:c}).format(n||0),save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch{alert('No se pudo guardar. Comprueba el espacio de almacenamiento disponible.')}render()},toast=s=>{let t=$('toast');t.textContent=s;t.style.display='block';setTimeout(()=>t.style.display='none',2500)},account=id=>db.accounts.find(a=>a.id===id),balance=(a,month=monthInput.value||monthNow())=>Number(a.initial||0)+db.transactions.reduce((sum,t)=>{
  if(!isRealized(t)||t.date>closingPeriod(month).end)return sum;
  const debit=t.accountId===a.id ? (t.type==='income'?+t.amount:t.type==='expense'||t.type==='transfer'?-t.amount:0) : 0;
  const credit=t.toAccountId===a.id&&t.type==='transfer'?+(t.receivedAmount??t.amount):0;
@@ -2300,6 +2302,12 @@ function renderHomeSummary(month,currency,totals,isTotal) {
   if(!code||(!isTotal&&code!==currency))continue;
   const rate=code===currency?1:guaraniRate(code);
   if(rate)pending[tx.type]+=Number(tx.amount)*rate;
+ }
+ for(const b of mbActiveList(month)){
+  const rem=mbRemaining(b,month);if(!(rem>0))continue;
+  if(!isTotal&&b.currency!==currency)continue;
+  const rate=b.currency===currency?1:guaraniRate(b.currency);
+  if(rate)pending.expense+=rem*rate;
  }
  for(const x of fixedPendingItems(month)){
   const code=account(x.f.accountId)?.currency;
@@ -2788,7 +2796,7 @@ function computeClosingPeriod(month) {
 function fixedProjection(month){
  const {start,end}=closingPeriod(month), rows=new Map();
  for(const a of db.accounts){if(!rows.has(a.currency))rows.set(a.currency,{balance:0,period:0,prior:0});rows.get(a.currency).balance+=balance(a,month)}
- for(const f of db.fixedExpenses){if(f.paidAt||!isClosingDate(f.dueDate))continue;const c=account(f.accountId)?.currency||f.currency;if(!rows.has(c))continue;let date=f.dueDate;while(date<=end){const paid=fixedCount(f,date)>=fixedN(f);if(!paid)rows.get(c)[date<start?'prior':'period']+=fixedRemaining(f,date);if(!paid&&date>=start)break;if(f.repeat!=='monthly')break;const next=nextFixedDate(date,f.anchorDay||Number(f.dueDate.slice(-2)));if(next<=date)break;date=next;}}
+ for(const f of db.fixedExpenses){if(f.noDate){if(f.paidAt||(f.from&&f.from>month))continue;const c0=account(f.accountId)?.currency||f.currency;if(rows.has(c0))rows.get(c0).period+=fixedRemaining(f,fixedNoDateKey(month));continue}if(f.paidAt||!isClosingDate(f.dueDate))continue;const c=account(f.accountId)?.currency||f.currency;if(!rows.has(c))continue;let date=f.dueDate;while(date<=end){const paid=fixedCount(f,date)>=fixedN(f);if(!paid)rows.get(c)[date<start?'prior':'period']+=fixedRemaining(f,date);if(!paid&&date>=start)break;if(f.repeat!=='monthly')break;const next=nextFixedDate(date,f.anchorDay||Number(f.dueDate.slice(-2)));if(next<=date)break;date=next;}}
  let consolidatedBlock='';
  if([...rows.keys()].some(c=>c!=='PYG')){
   const t={balance:0,period:0,prior:0};let partial=false;
@@ -3516,6 +3524,7 @@ function saveEntry() {
  const original=records.find(t=>t.id===editing);
  const transaction={
   ...original, id:editing||uid(), type, accountId, amount, date, ...(type==='pending'?{currency:account(accountId).currency}:{}),
+  ...(!editing&&window.__budgetForNew&&type==='expense'?{budgetId:window.__budgetForNew}:{}),
   category:$('fCategory').value, description:$('fDescription').value.trim(),
   created:original?.created||new Date().toISOString()
  };
@@ -3538,6 +3547,7 @@ function saveEntry() {
   return;
  }
  db=next;
+ window.__budgetForNew=null;
  $('modal').close();
  render();
  if(type==='pending'){pendingMonth=periodForDate(date);openPendingList(false)}
@@ -3597,7 +3607,7 @@ function saveForm(e){
  save();
  toast('Guardado correctamente');
 }
-function removeTransactionRestoringFixed(id){const gone=db.transactions.find(t=>t.id===id);db.transactions=db.transactions.filter(t=>t.id!==id);if(gone?.fixedExpenseId&&isClosingDate(gone.fixedDueDate)){db.fixedExpenses=db.fixedExpenses.map(f=>{if(f.id!==gone.fixedExpenseId)return f;if(f.repeat==='monthly'){const {paidAt,...r}=f;return {...r,dueDate:f.dueDate>gone.fixedDueDate||paidAt?gone.fixedDueDate:f.dueDate}}const {paidAt,...rest}=f;return {...rest,dueDate:gone.fixedDueDate}})}}
+function removeTransactionRestoringFixed(id){const gone=db.transactions.find(t=>t.id===id);db.transactions=db.transactions.filter(t=>t.id!==id);if(gone?.fixedExpenseId&&db.fixedExpenses.some(f=>f.id===gone.fixedExpenseId&&f.noDate)){db.fixedExpenses=db.fixedExpenses.map(f=>{if(f.id!==gone.fixedExpenseId)return f;const {paidAt,...r}=f;return r})}else if(gone?.fixedExpenseId&&isClosingDate(gone.fixedDueDate)){db.fixedExpenses=db.fixedExpenses.map(f=>{if(f.id!==gone.fixedExpenseId)return f;if(f.repeat==='monthly'){const {paidAt,...r}=f;return {...r,dueDate:f.dueDate>gone.fixedDueDate||paidAt?gone.fixedDueDate:f.dueDate}}const {paidAt,...rest}=f;return {...rest,dueDate:gone.fixedDueDate}})}}
 function deleteCurrent(){if($('modal').dataset.kind==='pending'){if(editing&&confirm('¿Eliminar este pendiente?')){db.receivables=(db.receivables||[]).filter(t=>t.id!==editing);$('modal').close();save();openPendingList()}return;}if(!editing||!confirm('¿Eliminar este registro?'))return;if(mode==='account'){if(db.transactions.some(t=>t.accountId===editing||t.toAccountId===editing)||(db.fixedExpenses||[]).some(f=>f.accountId===editing))return alert('Primero elimina los movimientos y gastos fijos de esta cuenta.');db.accounts=db.accounts.filter(a=>a.id!==editing)}else removeTransactionRestoringFixed(editing);$('modal').close();save();toast('Registro eliminado')}
 var categoryEditing=null;
 function categoryRecord(name,type){return db.categories.find(c=>c.name===name&&c.type===type)}
@@ -3613,7 +3623,7 @@ function addCategory(){const name=$('newCategory').value.trim(),type=$('newCateg
 function deleteCategoryAt(i){const c=db.categories[i];if(!c)return;if((c.type==='expense'&&(db.receivables||[]).some(t=>t.category===c.name))||db.transactions.some(t=>t.category===c.name&&t.type===c.type)||(c.type==='expense'&&db.fixedExpenses.some(f=>f.category===c.name)))return alert('Esta categoría está en uso. Puedes editarla sin perder registros.');if(confirm('¿Eliminar la categoría?')){db.categories.splice(i,1);resetCategoryEditor();save();}}
 function exportData(name){const blob=new Blob([JSON.stringify({app:'minhas-financas',version:1,exportedAt:new Date().toISOString(),data:db},null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name||('minhas-financas-backup-'+today()+'.json');a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 function validateBackupData(d){const cur=['PYG','BRL','USD'];for(const a of d.accounts){if(!a||typeof a.id!=='string'||!a.id||typeof a.name!=='string'||!cur.includes(a.currency))return 'Una cuenta de la copia no es válida.'}for(const t of d.transactions){if(!t||typeof t.id!=='string'||!['income','expense','transfer'].includes(t.type)||!Number.isFinite(Number(t.amount))||!isClosingDate(t.date))return 'Un movimiento de la copia no es válido.'}return ''}
-async function importData(e){const file=e.target.files[0];if(!file)return;try{let parsed=JSON.parse(await file.text());if(parsed.app!=='minhas-financas'||!Array.isArray(parsed.data?.accounts)||!Array.isArray(parsed.data?.transactions)||!Array.isArray(parsed.data?.categories))throw Error('Formato inválido');const problem=validateBackupData(parsed.data);if(problem)throw Error(problem);if(!confirm('¿Reemplazar todos los datos actuales por los de la copia de seguridad? Antes se descargará una copia de los datos actuales.'))return;try{localStorage.setItem(KEY+'_before_restore',JSON.stringify(db))}catch{}exportData('minhas-financas-antes-de-restaurar-'+today()+'.json');db=parsed.data;if(!Array.isArray(db.weeklyBudgets))db.weeklyBudgets=[];if(!Array.isArray(db.fixedExpenses))db.fixedExpenses=[];save();toast('Copia de seguridad restaurada')}catch(err){alert('No se pudo restaurar: '+err.message)}finally{e.target.value=''}}
+async function importData(e){const file=e.target.files[0];if(!file)return;try{let parsed=JSON.parse(await file.text());if(parsed.app!=='minhas-financas'||!Array.isArray(parsed.data?.accounts)||!Array.isArray(parsed.data?.transactions)||!Array.isArray(parsed.data?.categories))throw Error('Formato inválido');const problem=validateBackupData(parsed.data);if(problem)throw Error(problem);if(!confirm('¿Reemplazar todos los datos actuales por los de la copia de seguridad? Antes se descargará una copia de los datos actuales.'))return;try{localStorage.setItem(KEY+'_before_restore',JSON.stringify(db))}catch{}exportData('minhas-financas-antes-de-restaurar-'+today()+'.json');db=parsed.data;if(!Array.isArray(db.weeklyBudgets))db.weeklyBudgets=[];if(!Array.isArray(db.fixedExpenses))db.fixedExpenses=[];if(!Array.isArray(db.monthlyBudgets))db.monthlyBudgets=[];save();toast('Copia de seguridad restaurada')}catch(err){alert('No se pudo restaurar: '+err.message)}finally{e.target.value=''}}
 
 // Controle semanal independente: os valores aqui NÃO alteram db.transactions ou saldos.
 const weeklyDateTime = iso => new Date(iso).toLocaleString('es-PY',{dateStyle:'short',timeStyle:'short'});
@@ -3636,7 +3646,7 @@ function renderWeeklyLimits(){
  }).join('');
 }
 function openWeeklyLimit(id){
- const b=db.weeklyBudgets.find(x=>x.id===id);$('weeklyDialogTitle').textContent=b?'Editar límite semanal':'Nuevo límite semanal';
+ const b=db.weeklyBudgets.find(x=>x.id===id);$('weeklyDialogTitle').textContent=b?'Editar presupuesto semanal':'Nuevo límite semanal';
  $('weeklyFields').innerHTML=`<input type="hidden" id="weeklyMode" value="limit"><input type="hidden" id="weeklyBudgetId" value="${esc(b?.id||'')}">
  <label for="weeklyName">Nombre (opcional)</label><input id="weeklyName" maxlength="50" placeholder="Ej.: Gastos personales" value="${esc(b ? weeklyName(b) : '')}">
  <label for="weeklyCurrency">Moneda</label><select id="weeklyCurrency" ${b?'disabled':''}>${currencies.map(c=>`<option value="${c}" ${c===(b?.currency||'PYG')?'selected':''}>${c}</option>`).join('')}</select>
@@ -3671,7 +3681,8 @@ function deleteWeeklyLimit(id){const b=db.weeklyBudgets.find(x=>x.id===id);if(!b
 // Presupuesto: límites independientes y vencimientos que requieren confirmar el pago.
 let budgetView='weekly';
 function openMainAdd(){if($('presupuesto').classList.contains('active'))addBudgetItem();else {resetExpenseKind();$('quickMenu').showModal()}}
-function addBudgetItem(){budgetView==='fixed'?openFixedExpense():openWeeklyLimit()}
+function addBudgetItem(){budgetView==='fixed'?openFixedExpense():$('budgetKindDialog').showModal()}
+function chooseBudgetKind(k){$('budgetKindDialog').close();k==='monthly'?openMonthlyBudget():openWeeklyLimit()}
 function toggleBudgetOptions(){const el=$('budgetOptions');el.classList.toggle('hidden');$('budgetOptionsButton').setAttribute('aria-expanded',String(!el.classList.contains('hidden')))}
 function closeBudgetView(view){
  const dialog=$('budgetViewDialog');if(!dialog.open||dialog.classList.contains('is-closing'))return;
@@ -3692,6 +3703,7 @@ function budgetMoneyGs(items,amountOf,currencyOf){
 function fixedPendingItems(month){
  const {start,end}=closingPeriod(month),items=[];
  for(const f of db.fixedExpenses){
+  if(f.noDate){if(!f.paidAt&&(!f.from||f.from<=month)){const key=fixedNoDateKey(month);if(fixedCount(f,key)<fixedN(f))items.push({f,date:key,amount:fixedRemaining(f,key),noDate:true})}continue}
   if(f.paidAt||!isClosingDate(f.dueDate))continue;
   let date=f.dueDate;
   while(date<=end){
@@ -3705,23 +3717,25 @@ function fixedPendingItems(month){
 function fixedVisible(){const month=monthInput.value||monthNow();return db.fixedExpenses.filter(f=>!f.paidAt&&inPeriod(f.dueDate,month)).sort((a,b)=>a.dueDate.localeCompare(b.dueDate))}
 function renderBudget(){
  const fixed=budgetView==='fixed',month=monthInput.value||monthNow();
- $('budgetViewText').textContent=fixed?'Gastos fijos':'Presupuesto semanal';
+ $('budgetViewText').textContent=fixed?'Gastos fijos':'Presupuesto';
  $('budgetMonth').textContent=overviewMonthFormat.format(new Date(month+'-01T12:00:00'));
- $('budgetHeading').textContent=fixed?'Gastos fijos del mes':'Límites semanales';$('budgetAdd').textContent=fixed?'+ Gasto fijo':'+ Límite';
+ $('budgetHeading').textContent=fixed?'Gastos fijos del mes':'Presupuesto';$('budgetAdd').textContent=fixed?'+ Gasto fijo':'+ Presupuesto';
  $('weeklyBudgetPane').hidden=fixed;$('fixedBudgetPane').hidden=!fixed;
  let cells;
  if(fixed){const list=fixedPendingItems(month),late=list.filter(x=>x.date<today()),cur=x=>account(x.f.accountId)?.currency;cells=[['Pendiente',budgetMoneyGs(list,x=>x.amount,cur)],['Vencido',budgetMoneyGs(late,x=>x.amount,cur)]]}
- else{const active=db.weeklyBudgets.filter(weeklyIsActive);cells=[['Límites en curso',String(active.length)],['Disponible',budgetMoney(active,weeklyRemaining,b=>b.currency)]]}
+ else{const active=db.weeklyBudgets.filter(weeklyIsActive),mb=mbActiveList(month);cells=[['Mensual · resta',budgetMoneyGs(mb,b=>mbRemaining(b,month),b=>b.currency)],['Semanal · disponible',budgetMoney(active,weeklyRemaining,b=>b.currency)]]}
  $('budgetSummary').innerHTML=cells.map(([label,value])=>`<div class="tx-summary-cell"><div><span>${esc(label)}</span><strong>${esc(value)}</strong></div></div>`).join('');
  renderFixedExpenses();
- 
+ renderMonthlyBudgets();
 }
 function renderFixedExpenses(){
  const month=monthInput.value||monthNow(),{start,end}=closingPeriod(month);
  const rows=[], overdue=[];
  const paid=db.transactions.filter(t=>t.fixedExpenseId&&isRealized(t));
- for(const t of paid){const date=t.fixedDueDate||t.date;if(date>=start&&date<=end)rows.push({date,t,paid:true});}
+ const ndKey=fixedNoDateKey(month),noDateIds=new Set(db.fixedExpenses.filter(f=>f.noDate).map(f=>f.id));
+ for(const t of paid){if(noDateIds.has(t.fixedExpenseId)){if(t.fixedDueDate===ndKey)rows.push({date:ndKey,t,paid:true,noDate:true});continue}const date=t.fixedDueDate||t.date;if(date>=start&&date<=end)rows.push({date,t,paid:true});}
  for(const f of db.fixedExpenses){
+  if(f.noDate){if(!f.paidAt&&(!f.from||f.from<=month)&&fixedCount(f,ndKey)<fixedN(f)){const c=fixedCount(f,ndKey);rows.push({date:ndKey,f,noDate:true,t:{type:'expense',id:f.id,accountId:f.accountId,category:f.category,description:f.name+fixedCuotaLabel(f,c),amount:fixedCuotaAmount(f,c),realized:false}})}continue}
   if(f.paidAt||!isClosingDate(f.dueDate))continue;
   let date=f.dueDate;
   while(date<=end){
@@ -3736,14 +3750,14 @@ function renderFixedExpenses(){
  function list(items){
   const groups=new Map();
   items.sort((a,b)=>cmpDesc(a.date,b.date));
-  for(const item of items){if(!groups.has(item.date))groups.set(item.date,[]);groups.get(item.date).push(item);}
-  return [...groups].map(([date,items])=>`<section class="tx-day-group"><h2 class="tx-day">${esc(date===today()?'Hoy':date===yesterdayDate()?'Ayer':txHeadingDate.format(new Date(date+'T12:00:00')))}</h2>${items.map(({t,f,paid,date})=>{
+  for(const item of items){const k=item.noDate?'~'+item.date:item.date;if(!groups.has(k))groups.set(k,[]);groups.get(k).push(item)}
+  return [...groups].sort((a,b)=>(a[0][0]==='~')-(b[0][0]==='~')).map(([gk,items])=>{const date=gk.replace('~',''),nd=gk[0]==='~';return `<section class="tx-day-group"><h2 class="tx-day">${esc(nd?'Sin fecha':date===today()?'Hoy':date===yesterdayDate()?'Ayer':txHeadingDate.format(new Date(date+'T12:00:00')))}</h2>${items.map(({t,f,paid,date,noDate})=>{
    const id=esc(JSON.stringify(String(t.id)));
-   const status=paid?'Pagado':date<today()?'Vencido':'Pendiente';
+   const status=paid?'Pagado':(!noDate&&date<today())?'Vencido':'Pendiente';
    const movement=renderTransactionMovement(t,{action:paid?`openTransaction(${id})`:`openFixedExpense(${id})`,status});
-   const actions=paid?'':`<div class="fixed-list-actions">${date===f.dueDate?`<button type="button" class="link-button" onclick="payFixedExpense(${id},${esc(JSON.stringify(date))})" ${account(f.accountId)?'':'disabled'}>${fixedN(f)>1?'Pagar cuota':'Marcar como pagado'}</button>`:''}<button type="button" class="link-button" onclick="deleteFixedExpense(${id})">Eliminar</button>${f.remind?`<button type="button" class="link-button" onclick="sendFixedReminder(${id})">Aviso en calendario</button>`:''}</div>`;
+   const actions=paid?'':`<div class="fixed-list-actions">${(noDate||date===f.dueDate)?`<button type="button" class="link-button" onclick="payFixedExpense(${id},${esc(JSON.stringify(date))})" ${account(f.accountId)?'':'disabled'}>${fixedN(f)>1?'Pagar cuota':'Marcar como pagado'}</button>`:''}<button type="button" class="link-button" onclick="deleteFixedExpense(${id})">Eliminar</button>${f.remind?`<button type="button" class="link-button" onclick="sendFixedReminder(${id})">Aviso en calendario</button>`:''}</div>`;
    return `<div class="fixed-list-item">${movement}<small class="fixed-list-status">${status}</small>${actions}</div>`;
-  }).join('')}</section>`).join('');
+  }).join('')}</section>`}).join('');
  }
  $('fixedExpenses').innerHTML=(rows.length?list(rows):'<div class="empty">No hay gastos fijos en este período.</div>')+(overdue.length?'<h2 class="tx-day">Pendientes anteriores</h2>'+list(overdue):'')+fixedProjection(month);
 }
@@ -3752,9 +3766,10 @@ function openFixedExpense(id){
  const f=db.fixedExpenses.find(x=>x.id===id);if(f?.paidAt)return;
  const cats=db.categories.filter(c=>c.type==='expense').map(c=>c.name);if(f?.category&&!cats.includes(f.category))cats.push(f.category);if(!cats.length)cats.push('Outras despesas');
  $('fixedExpenseTitle').textContent=f?'Editar gasto fijo':'Nuevo gasto fijo';
- $('fixedExpenseFields').innerHTML=`<input id="fixedId" type="hidden" value="${esc(f?.id||'')}"><div class="entry-hero"><div class="entry-toolbar"><button type="button" class="entry-cancel" onclick="$('fixedExpenseDialog').close()">Cancelar</button><span class="entry-type">${f?'Editar gasto fijo':'Gasto fijo'}</span></div><label class="entry-value-label" for="fixedAmount">Importe</label><div class="entry-value-line"><div class="entry-amount"><input id="fixedAmount" type="text" data-money inputmode="decimal" autocomplete="off" required placeholder="0" value="${esc(f?.amount??'')}"></div><span class="entry-currency" id="fixedCurrency"></span></div></div><div class="entry-sheet"><label class="entry-row">${entryIcon('date')}<span>Fecha a pagar</span><input id="fixedDate" type="date" required value="${esc(f?.dueDate||today())}"></label><label class="entry-row">${entryIcon('pencil')}<input id="fixedName" class="entry-description" required maxlength="100" placeholder="Descripción" value="${esc(f?.name||'')}"></label><label class="entry-row">${entryIcon('category')}<span>Categoría</span><select id="fixedCategory">${cats.map(c=>`<option value="${esc(c)}" ${c===f?.category?'selected':''}>${esc(categoryLabel(c,'expense'))}</option>`).join('')}</select></label><label class="entry-row">${entryIcon('account')}<span>Cuenta de pago</span><select id="fixedAccount" required>${db.accounts.map(a=>`<option value="${esc(a.id)}" ${a.id===f?.accountId?'selected':''}>${esc(a.name)} · ${esc(a.currency)}</option>`).join('')}</select></label><label class="entry-row">${entryIcon('date')}<span>Repetición</span><select id="fixedRepeat"><option value="monthly" ${f?.repeat!=='once'?'selected':''}>Cada mes</option><option value="once" ${f?.repeat==='once'?'selected':''}>Una sola vez</option></select></label><label class="entry-row">${entryIcon('date')}<span>Cuotas dentro del mes</span><input id="fixedCuotas" type="number" inputmode="numeric" min="1" max="60" step="1" value="${esc(f?.cuotas||1)}"></label><p class="note" id="fixedCuotaInfo" hidden></p><label class="entry-row">${entryIcon('date')}<span>Aviso en el celular</span><select id="fixedRemind"><option value="">Sin aviso</option>${[[0,'El mismo día'],[1,'1 día antes'],[2,'2 días antes'],[3,'3 días antes'],[7,'7 días antes']].map(([d,l])=>`<option value="${d}" ${f?.remind&&f.remind.days===d?'selected':''}>${l}</option>`).join('')}</select></label><label class="entry-row" id="fixedRemindTimeRow" ${f?.remind?'':'hidden'}>${entryIcon('date')}<span>Hora del aviso</span><input id="fixedRemindTime" type="time" value="${esc(f?.remind?.time||'09:00')}"></label><p class="note">El aviso se agrega a tu Calendario del iPhone y suena en la fecha elegida. El saldo solo se descontará al confirmar el pago.</p></div>`;
+ $('fixedExpenseFields').innerHTML=`<input id="fixedId" type="hidden" value="${esc(f?.id||'')}"><div class="entry-hero"><div class="entry-toolbar"><button type="button" class="entry-cancel" onclick="$('fixedExpenseDialog').close()">Cancelar</button><span class="entry-type">${f?'Editar gasto fijo':'Gasto fijo'}</span></div><label class="entry-value-label" for="fixedAmount">Importe</label><div class="entry-value-line"><div class="entry-amount"><input id="fixedAmount" type="text" data-money inputmode="decimal" autocomplete="off" required placeholder="0" value="${esc(f?.amount??'')}"></div><span class="entry-currency" id="fixedCurrency"></span></div></div><div class="entry-sheet"><label class="entry-row">${entryIcon('date')}<span>Fecha a pagar</span><input id="fixedDate" type="date" ${f?.noDate?'':'required'} value="${esc(f?.dueDate||today())}" ${f?.noDate?'hidden':''}></label><label class="entry-row">${entryIcon('date')}<span>Fecha</span><select id="fixedNoDate"><option value="">Con fecha de vencimiento</option><option value="1" ${f?.noDate?'selected':''}>Sin fecha (pago cuando pueda)</option></select></label><label class="entry-row">${entryIcon('pencil')}<input id="fixedName" class="entry-description" required maxlength="100" placeholder="Descripción" value="${esc(f?.name||'')}"></label><label class="entry-row">${entryIcon('category')}<span>Categoría</span><select id="fixedCategory">${cats.map(c=>`<option value="${esc(c)}" ${c===f?.category?'selected':''}>${esc(categoryLabel(c,'expense'))}</option>`).join('')}</select></label><label class="entry-row">${entryIcon('account')}<span>Cuenta de pago</span><select id="fixedAccount" required>${db.accounts.map(a=>`<option value="${esc(a.id)}" ${a.id===f?.accountId?'selected':''}>${esc(a.name)} · ${esc(a.currency)}</option>`).join('')}</select></label><label class="entry-row">${entryIcon('date')}<span>Repetición</span><select id="fixedRepeat"><option value="monthly" ${f?.repeat!=='once'?'selected':''}>Cada mes</option><option value="once" ${f?.repeat==='once'?'selected':''}>Una sola vez</option></select></label><label class="entry-row">${entryIcon('date')}<span>Cuotas dentro del mes</span><input id="fixedCuotas" type="number" inputmode="numeric" min="1" max="60" step="1" value="${esc(f?.cuotas||1)}"></label><p class="note" id="fixedCuotaInfo" hidden></p><label class="entry-row">${entryIcon('date')}<span>Aviso en el celular</span><select id="fixedRemind"><option value="">Sin aviso</option>${[[0,'El mismo día'],[1,'1 día antes'],[2,'2 días antes'],[3,'3 días antes'],[7,'7 días antes']].map(([d,l])=>`<option value="${d}" ${f?.remind&&f.remind.days===d?'selected':''}>${l}</option>`).join('')}</select></label><label class="entry-row" id="fixedRemindTimeRow" ${f?.remind?'':'hidden'}>${entryIcon('date')}<span>Hora del aviso</span><input id="fixedRemindTime" type="time" value="${esc(f?.remind?.time||'09:00')}"></label><p class="note">El aviso se agrega a tu Calendario del iPhone y suena en la fecha elegida. El saldo solo se descontará al confirmar el pago.</p></div>`;
  const cuotaInfo=()=>{const n=Math.floor(Number($('fixedCuotas').value)),t=moneyNum('fixedAmount'),cur=account($('fixedAccount').value)?.currency||'PYG';$('fixedCuotaInfo').hidden=!(n>=2);if(n>=2)$('fixedCuotaInfo').textContent=(t>0)?`El importe es el total de cada vencimiento. Lo pagas en ${n} cuotas, cuando quieras dentro del período: ${overviewAmount(fixedBase(t,n,cur),cur)} cada una (la última ajusta la diferencia).`:'El importe es el total de cada vencimiento.'};['fixedCuotas','fixedAmount','fixedAccount'].forEach(i=>{$(i).addEventListener('input',cuotaInfo);$(i).addEventListener('change',cuotaInfo)});cuotaInfo();
-$('fixedRemind').addEventListener('change',()=>{$('fixedRemindTimeRow').hidden=$('fixedRemind').value===''});const updateCurrency=()=>{$('fixedCurrency').textContent=account($('fixedAccount').value)?.currency||''};$('fixedAccount').addEventListener('change',updateCurrency);updateCurrency();
+const noDateUi=()=>{const nd=$('fixedNoDate').value==='1';$('fixedDate').hidden=nd;$('fixedDate').required=!nd;if(nd){$('fixedRemind').value='';$('fixedRemindTimeRow').hidden=true}$('fixedRemind').disabled=nd};$('fixedNoDate').addEventListener('change',noDateUi);noDateUi();
+ $('fixedRemind').addEventListener('change',()=>{$('fixedRemindTimeRow').hidden=$('fixedRemind').value===''});const updateCurrency=()=>{$('fixedCurrency').textContent=account($('fixedAccount').value)?.currency||''};$('fixedAccount').addEventListener('change',updateCurrency);updateCurrency();
  $('fixedExpenseDialog').showModal();
 }
 
@@ -3783,15 +3798,17 @@ async function sendFixedReminder(id){
 window.sendFixedReminder=sendFixedReminder;
 function commitFixedData(next){try{localStorage.setItem(KEY,JSON.stringify(next))}catch{alert('No se pudo guardar. Comprueba el espacio de almacenamiento disponible.');return false}db=next;render();return true}
 function saveFixedExpense(e){
- e.preventDefault();const id=$('fixedId').value,existing=db.fixedExpenses.find(f=>f.id===id),a=account($('fixedAccount').value),amount=moneyNum('fixedAmount'),date=$('fixedDate').value,name=$('fixedName').value.trim();
+ e.preventDefault();const id=$('fixedId').value,existing=db.fixedExpenses.find(f=>f.id===id),a=account($('fixedAccount').value),amount=moneyNum('fixedAmount'),date=$('fixedDate').value,noDate=$('fixedNoDate').value==='1',name=$('fixedName').value.trim();
  if(id&&!existing){alert('Este gasto fijo ya no existe.');return}
- if(!a||!name||!Number.isFinite(amount)||amount<=0||!isClosingDate(date)){alert('Completa un nombre, cuenta, importe y fecha válidos.');return}
- const f={...existing,id:existing?.id||uid(),name,accountId:a.id,currency:a.currency,amount,category:$('fixedCategory').value,dueDate:date,repeat:$('fixedRepeat').value,cuotas:Math.max(1,Math.min(60,Math.floor(Number($('fixedCuotas').value))||1)),anchorDay:existing?.dueDate===date?existing.anchorDay||Number(date.slice(-2)):Number(date.slice(-2))};
- const rd=$('fixedRemind').value;if(rd!=='')f.remind={days:Number(rd),time:$('fixedRemindTime').value||'09:00'};else delete f.remind;
+ if(!a||!name||!Number.isFinite(amount)||amount<=0||(!noDate&&!isClosingDate(date))){alert('Completa un nombre, cuenta, importe y fecha válidos.');return}
+ const f={...existing,id:existing?.id||uid(),name,accountId:a.id,currency:a.currency,amount,category:$('fixedCategory').value,dueDate:noDate?'':date,repeat:$('fixedRepeat').value,cuotas:Math.max(1,Math.min(60,Math.floor(Number($('fixedCuotas').value))||1)),anchorDay:noDate?0:(existing?.dueDate===date?existing.anchorDay||Number(date.slice(-2)):Number(date.slice(-2)))};
+ if(noDate){f.noDate=true;f.from=existing?.noDate&&existing.from?existing.from:(monthInput.value||monthNow());delete f.paidAt}else{delete f.noDate;delete f.from}
+ const rd=noDate?'':$('fixedRemind').value;if(rd!=='')f.remind={days:Number(rd),time:$('fixedRemindTime').value||'09:00'};else delete f.remind;
  const next={...db,fixedExpenses:existing?db.fixedExpenses.map(x=>x.id===id?f:x):[...db.fixedExpenses,f]};
  if(commitFixedData(next)){$('fixedExpenseDialog').close();toast('Gasto fijo guardado');if(f.remind)sendFixedReminder(f.id)}
 }
 $('fixedExpenseForm').addEventListener('submit',saveFixedExpense);
+function fixedNoDateKey(month){return month+'-01'}
 function fixedN(f){return Math.max(1,Math.floor(Number(f.cuotas))||1)}
 function fixedCount(f,date){return db.transactions.filter(t=>t.fixedExpenseId===f.id&&t.fixedDueDate===date).length}
 function fixedBase(total,n,cur){return cur==='PYG'?Math.round(total/n):Math.round(total/n*100)/100}
@@ -3800,13 +3817,13 @@ function fixedRemaining(f,date){const n=fixedN(f);let sum=0;for(let i=fixedCount
 function fixedCuotaLabel(f,idx){return fixedN(f)>1?` · cuota ${idx+1}/${fixedN(f)}`:''}
 function nextFixedDate(date,day){const [y,m]=date.split('-').map(Number),first=new Date(Date.UTC(y,m,1)),last=new Date(Date.UTC(y,m+1,0)).getUTCDate();return first.getUTCFullYear()+'-'+String(first.getUTCMonth()+1).padStart(2,'0')+'-'+String(Math.min(day,last)).padStart(2,'0')}
 function payFixedExpense(id,dueDate){
- const f=db.fixedExpenses.find(x=>x.id===id);if(!f||f.paidAt||f.dueDate!==dueDate)return;
+ const f=db.fixedExpenses.find(x=>x.id===id);if(!f||f.paidAt||(!f.noDate&&f.dueDate!==dueDate))return;
  const a=account(f.accountId);if(!a){alert('Selecciona una cuenta disponible antes de pagar.');return}
  const kIdx=fixedCount(f,dueDate);if(kIdx>=fixedN(f)){alert('Este vencimiento ya tiene un pago registrado.');return}
  const paymentId='fixed:'+id+':'+dueDate+(kIdx?':'+kIdx:''),cuotaAmt=fixedCuotaAmount(f,kIdx),cuotaTxt=fixedCuotaLabel(f,kIdx);
  if(!confirm(`¿Confirmar el pago de ${overviewAmount(cuotaAmt,a.currency)} por ${f.name}${cuotaTxt}? Se descontará de ${a.name} y se registrará con fecha de hoy.`))return;
  const paidDate=today(),transaction={id:paymentId,type:'expense',accountId:a.id,amount:cuotaAmt,date:paidDate,category:f.category,description:f.name+cuotaTxt,realized:true,created:new Date().toISOString(),fixedExpenseId:id,fixedDueDate:dueDate};
- const anchor=f.anchorDay||Number(dueDate.slice(-2));let nextDue=nextFixedDate(dueDate,anchor),guard=0;while(fixedCount(f,nextDue)>=fixedN(f)&&guard++<600)nextDue=nextFixedDate(nextDue,anchor);const done=kIdx+1>=fixedN(f),updated=!done?f:f.repeat==='monthly'?{...f,dueDate:nextDue}:{...f,paidAt:paidDate};
+ const anchor=f.anchorDay||Number(dueDate.slice(-2))||1;let nextDue=nextFixedDate(dueDate,anchor),guard=0;while(fixedCount(f,nextDue)>=fixedN(f)&&guard++<600)nextDue=nextFixedDate(nextDue,anchor);const done=kIdx+1>=fixedN(f),updated=!done?f:f.noDate?(f.repeat==='monthly'?f:{...f,paidAt:paidDate}):f.repeat==='monthly'?{...f,dueDate:nextDue}:{...f,paidAt:paidDate};
  const next={...db,transactions:[...db.transactions,transaction],fixedExpenses:db.fixedExpenses.map(x=>x.id===id?updated:x)};
  if(commitFixedData(next))toast('Pago registrado en Gastos');
 }
@@ -3990,6 +4007,57 @@ function closeTxMenu(after){
 function pickTxMenu(view){closeTxMenu(()=>changeTransactionView(view,true))}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeTxMenu()});
 document.querySelector('nav [data-tab="movimentos"]').onclick=openTxMenu;
+
+/* ===== Presupuesto mensual (se descuenta del disponible; sus gastos son movimientos reales) ===== */
+function mbActiveList(month){return (db.monthlyBudgets||[]).filter(b=>!b.from||b.from<=month)}
+function mbSpent(b,month){return db.transactions.filter(t=>t.budgetId===b.id&&t.type==='expense'&&isRealized(t)&&inPeriod(t.date,month)).reduce((n,t)=>n+Number(t.amount),0)}
+function mbRemaining(b,month){return Number(b.limit)-mbSpent(b,month)}
+function renderMonthlyBudgets(){
+ const el=$('monthlyBudgets');if(!el)return;
+ const month=monthInput.value||monthNow(),list=mbActiveList(month);
+ if(!list.length){el.innerHTML='<div class="empty">Aún no hay presupuesto mensual. Toca + Presupuesto para crear uno.</div>';return}
+ el.innerHTML=list.map(b=>{
+  const spent=mbSpent(b,month),rem=Number(b.limit)-spent,pct=b.limit>0?Math.min(100,Math.max(0,spent/b.limit*100)):0,idq=esc(JSON.stringify(b.id));
+  const items=db.transactions.filter(t=>t.budgetId===b.id&&t.type==='expense'&&inPeriod(t.date,month)).sort((a,c)=>cmpDesc(a.date,c.date)||cmpDesc(a.created,c.created));
+  return `<div class="weekly-budget"><div class="weekly-header"><div><strong>${esc(b.name)}</strong><div class="weekly-status">${esc(categoryLabel(b.category,'expense'))} · ${esc(b.currency)}</div></div><strong>${money(b.limit,b.currency)}</strong></div>
+  <div class="weekly-remaining ${rem<0?'red':'green'}">${money(rem,b.currency)}</div><div class="muted">${rem<0?'Presupuesto superado':'Resta del presupuesto'} · Gastado: ${money(spent,b.currency)}</div>
+  <div class="weekly-track"><div class="weekly-fill ${rem<0?'over':''}" style="width:${pct}%"></div></div>
+  <div class="weekly-actions"><button type="button" class="btn" onclick='openBudgetExpense(${idq})'>+ Gasto</button><button type="button" class="btn secondary" onclick='openMonthlyBudget(${idq})'>Editar</button><button type="button" class="btn secondary" onclick='deleteMonthlyBudget(${idq})'>Eliminar</button></div>
+  <div class="weekly-expenses">${items.map(t=>`<div class="weekly-expense" onclick='openTransaction(${esc(JSON.stringify(t.id))})' style="cursor:pointer"><div><strong>${esc(t.description||categoryLabel(t.category,'expense'))}</strong><div class="weekly-status">${esc(t.date)}${isRealized(t)?'':' · pendiente'}</div></div><div class="right"><strong class="red">−${money(t.amount,b.currency)}</strong></div></div>`).join('')}</div></div>`;
+ }).join('');
+}
+function openMonthlyBudget(id){
+ const b=(db.monthlyBudgets||[]).find(x=>x.id===id);
+ const cats=db.categories.filter(c=>c.type==='expense').map(c=>c.name);if(b?.category&&!cats.includes(b.category))cats.push(b.category);
+ $('mbTitle').textContent=b?'Editar presupuesto mensual':'Nuevo presupuesto mensual';
+ $('mbFields').innerHTML=`<input type="hidden" id="mbId" value="${esc(b?.id||'')}">
+ <label for="mbName">Nombre</label><input id="mbName" maxlength="50" required placeholder="Ej.: Alimentación guardia" value="${esc(b?.name||'')}">
+ <label for="mbCategory">Categoría de los gastos</label><select id="mbCategory">${cats.map(c=>`<option value="${esc(c)}" ${c===(b?.category||cats[0])?'selected':''}>${esc(categoryLabel(c,'expense'))}</option>`).join('')}</select>
+ <label for="mbCurrency">Moneda</label><select id="mbCurrency" ${b?'disabled':''}>${currencies.map(c=>`<option value="${c}" ${c===(b?.currency||'PYG')?'selected':''}>${c}</option>`).join('')}</select>
+ <label for="mbLimit">Presupuesto del período</label><input id="mbLimit" type="text" data-money inputmode="decimal" autocomplete="off" required value="${esc(b?.limit??'')}">
+ <p class="note">El total se descuenta del disponible y se reinicia en cada período de cierre. Los gastos que registres con + Gasto cuentan en tus gastos, balance y saldo.</p>`;
+ $('mbDialog').showModal();
+}
+$('mbForm').addEventListener('submit',e=>{
+ e.preventDefault();const id=$('mbId').value,name=$('mbName').value.trim(),limit=moneyNum('mbLimit');
+ if(!name){alert('Escribe un nombre para el presupuesto.');return}
+ if(!Number.isFinite(limit)||limit<=0){alert('Ingresa un importe válido.');return}
+ const b=(db.monthlyBudgets||[]).find(x=>x.id===id);
+ if(b){b.name=name;b.category=$('mbCategory').value;b.limit=limit}
+ else db.monthlyBudgets.push({id:uid(),name,category:$('mbCategory').value,currency:$('mbCurrency').value,limit,from:monthInput.value||monthNow()});
+ $('mbDialog').close();save();toast('Presupuesto guardado');
+});
+function deleteMonthlyBudget(id){const b=(db.monthlyBudgets||[]).find(x=>x.id===id);if(!b||!confirm('¿Eliminar este presupuesto mensual? Los gastos ya registrados se conservan en tus movimientos y saldos.'))return;db.monthlyBudgets=db.monthlyBudgets.filter(x=>x.id!==id);save()}
+function openBudgetExpense(id){
+ const b=(db.monthlyBudgets||[]).find(x=>x.id===id);if(!b)return;
+ if(!db.accounts.some(a=>a.currency===b.currency)){alert('Necesitas una cuenta en '+b.currency+' para registrar este gasto.');return}
+ openTransaction(undefined,'expense');
+ const cur=$('fCurrency');if(cur&&cur.value!==b.currency){cur.value=b.currency;cur.dispatchEvent(new Event('change',{bubbles:true}))}
+ const cat=$('fCategory');if(cat&&[...cat.options].some(o=>o.value===b.category)){cat.value=b.category;cat.dispatchEvent(new Event('change',{bubbles:true}))}
+ const d=$('fDescription');if(d&&!d.value)d.placeholder=b.name;
+ window.__budgetForNew=b.id;
+}
+$('modal').addEventListener('close',()=>{window.__budgetForNew=null});
 let _loadedDay=today();
 function selectCurrentPeriod(){const m=periodForDate(today());if(m&&monthInput.value!==m){monthInput.value=m;render()}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&_loadedDay!==today()){_loadedDay=today();selectCurrentPeriod()}});
@@ -4000,6 +4068,7 @@ function moneyCurrencyOf(el){
  const g=id=>document.getElementById(id);
  if(el.id==='fixedAmount')return account(g('fixedAccount')?.value)?.currency||'PYG';
  if(el.id==='weeklyLimitAmount')return g('weeklyCurrency')?.value||'PYG';
+ if(el.id==='mbLimit')return g('mbCurrency')?.value||'PYG';
  if(el.id==='fInitial')return g('fCurrency')?.value||'PYG';
  if(el.id==='fAmount'){const c=g('fCurrency');if(c&&c.value)return c.value;return account(g('fAccount')?.value)?.currency||'PYG'}
  return 'PYG';
