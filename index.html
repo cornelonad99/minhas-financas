@@ -1958,7 +1958,7 @@ html:has(#modal[open][data-kind="account"]){--top-surface:#5b13d0;background-col
       <button type="button" onclick="show('relatorios')"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V11m5 9V5m5 15v-7m5 7V8"/><path d="M2 21h20"/></svg><span>Informes mensuales</span><span aria-hidden="true">›</span></button>
       <button type="button" onclick="show('cierre')"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V11m5 9V5m5 15v-7m5 7V8"/><path d="M2 21h20"/></svg><span>Cierre mensual</span><span aria-hidden="true">›</span></button>
     </div>
-    <div class="card"><h2>Tema visual</h2><div class="theme-choice" aria-label="Diseño del app"><button type="button" data-skin-choice="default" onclick="setSkin('default')">Mis Finanzas</button><button type="button" data-skin-choice="pierre" onclick="setSkin('pierre')">Pierre</button></div><p class="note">Pierre: aspecto con brillo de color, fuente y formas redondeadas. La estructura es la misma. Oscuro por defecto; elige Claro en Apariencia para la versión clara.</p><p class="note">Versión 22/12/2026 23/12/2026 · gastos fijos suman en guaraníes</p></div>
+    <div class="card"><h2>Tema visual</h2><div class="theme-choice" aria-label="Diseño del app"><button type="button" data-skin-choice="default" onclick="setSkin('default')">Mis Finanzas</button><button type="button" data-skin-choice="pierre" onclick="setSkin('pierre')">Pierre</button></div><p class="note">Pierre: aspecto con brillo de color, fuente y formas redondeadas. La estructura es la misma. Oscuro por defecto; elige Claro en Apariencia para la versión clara.</p><p class="note">Versión 22/12/2026 23/12/2026 · todo según el período de cierre</p></div>
     <div class="card"><h2>Apariencia</h2><div class="theme-choice" aria-label="Tema del app"><button type="button" data-theme-choice="light" onclick="setTheme('light')">Claro</button><button type="button" data-theme-choice="dark" onclick="setTheme('dark')">Oscuro</button><button type="button" data-theme-choice="auto" onclick="setTheme('auto')">Automático</button></div><p id="themeStatus" class="note theme-status"></p></div>
 
     <div class="card"><h2>Copia de seguridad</h2><p class="note">Tus datos se guardan únicamente en este navegador y dispositivo. Haz copias de seguridad con frecuencia. Si borras los datos de Safari, cambias de dispositivo o eliminas el sitio, puedes perder tus registros.</p><div class="actions"><button class="btn" type="button" onclick="exportData()">Exportar copia</button><button class="btn secondary" type="button" onclick="$('importFile').click()">Restaurar copia</button></div><input id="importFile" type="file" accept="application/json,.json" class="hidden" onchange="importData(event)"></div>
@@ -2783,7 +2783,14 @@ function fixedProjection(month){
  const {start,end}=closingPeriod(month), rows=new Map();
  for(const a of db.accounts){if(!rows.has(a.currency))rows.set(a.currency,{balance:0,period:0,prior:0});rows.get(a.currency).balance+=balance(a,month)}
  for(const f of db.fixedExpenses){if(f.paidAt||!isClosingDate(f.dueDate))continue;const c=account(f.accountId)?.currency||f.currency;if(!rows.has(c))continue;let date=f.dueDate;while(date<=end){const paid=fixedCount(f,date)>=fixedN(f);if(!paid)rows.get(c)[date<start?'prior':'period']+=fixedRemaining(f,date);if(f.repeat!=='monthly')break;const next=nextFixedDate(date,f.anchorDay||Number(f.dueDate.slice(-2)));if(next<=date)break;date=next;}}
- return `<div class="card" style="margin-top:12px"><h2>Proyección de saldo</h2><p class="note">${esc(start)} – ${esc(end)} · Saldo al cierre del período menos gastos fijos pendientes hasta el cierre, incluidos atrasos. No incluye ingresos futuros.</p>${[...rows].map(([c,r])=>`<div class="closing-currency"><h3>${esc(c)}</h3><dl class="closing-amounts"><div><dt>Saldo al cierre</dt><dd>${overviewAmount(r.balance,c)}</dd></div><div><dt>Gastos fijos del período</dt><dd class="red">${overviewAmount(r.period,c)}</dd></div><div><dt>Pendientes anteriores</dt><dd class="red">${overviewAmount(r.prior,c)}</dd></div><div><dt>Saldo proyectado</dt><dd class="${r.balance-r.period-r.prior<0?'red':'green'}">${overviewAmount(r.balance-r.period-r.prior,c)}</dd></div></dl></div>`).join('')}</div>`;
+ let consolidatedBlock='';
+ if([...rows.keys()].some(c=>c!=='PYG')){
+  const t={balance:0,period:0,prior:0};let partial=false;
+  for(const [c,r] of rows){const k=c==='PYG'?1:guaraniRate(c);if(!k){partial=true;continue}t.balance+=r.balance*k;t.period+=r.period*k;t.prior+=r.prior*k}
+  const proj=t.balance-t.period-t.prior;
+  consolidatedBlock=`<div class="closing-currency"><h3>Total en guaraníes${partial?' (parcial)':''}</h3><dl class="closing-amounts"><div><dt>Saldo al cierre</dt><dd>${overviewAmount(Math.round(t.balance),'PYG')}</dd></div><div><dt>Gastos fijos del período</dt><dd class="red">${overviewAmount(Math.round(t.period),'PYG')}</dd></div><div><dt>Pendientes anteriores</dt><dd class="red">${overviewAmount(Math.round(t.prior),'PYG')}</dd></div><div><dt>Saldo proyectado</dt><dd class="${proj<0?'red':'green'}">${overviewAmount(Math.round(proj),'PYG')}</dd></div></dl></div>`;
+ }
+ return `<div class="card" style="margin-top:12px"><h2>Proyección de saldo</h2><p class="note">${esc(start)} – ${esc(end)} · Saldo al cierre del período menos gastos fijos pendientes hasta el cierre, incluidos atrasos. No incluye ingresos futuros.</p>${consolidatedBlock}${[...rows].map(([c,r])=>`<div class="closing-currency"><h3>${esc(c)}</h3><dl class="closing-amounts"><div><dt>Saldo al cierre</dt><dd>${overviewAmount(r.balance,c)}</dd></div><div><dt>Gastos fijos del período</dt><dd class="red">${overviewAmount(r.period,c)}</dd></div><div><dt>Pendientes anteriores</dt><dd class="red">${overviewAmount(r.prior,c)}</dd></div><div><dt>Saldo proyectado</dt><dd class="${r.balance-r.period-r.prior<0?'red':'green'}">${overviewAmount(r.balance-r.period-r.prior,c)}</dd></div></dl></div>`).join('')}</div>`;
 }
 function renderMonthlyClosing(month,sorted) {
  const form = $('closingForm');
@@ -2836,6 +2843,12 @@ function saveMonthlyClosing(event) {
   if(key!==month&&isClosingDate(p.start)&&isClosingDate(p.end)&&start<=p.end&&end>=p.start){status.textContent='Las fechas se superponen con '+key+'. Ajusta ese período antes de guardar.';return;}
  }
  const next={...db,monthlyClosings:{...db.monthlyClosings,[month]:{start,end}}};
+ {const keep=db;db=next;let bad='';for(const off of [-1,1]){const m2=adjacentMonth(month,off),p2=computeClosingPeriod(m2);if(p2.start>p2.end)bad=m2}db=keep;
+  if(bad){status.textContent='Estas fechas dejarían sin días el período de '+bad+'. Ajusta primero ese período.';return}}
+ let gap='';
+ for(const off of [-1,1]){const o=db.monthlyClosings?.[adjacentMonth(month,off)];if(!o||!isClosingDate(o.start)||!isClosingDate(o.end))continue;
+  if(off<0&&shiftDate(o.end,1)<start)gap='Quedan días sin período entre '+adjacentMonth(month,off)+' y este.';
+  if(off>0&&shiftDate(end,1)<o.start)gap='Quedan días sin período entre este y '+adjacentMonth(month,off)+'.'}
  try {
   localStorage.setItem(KEY,JSON.stringify(next));
  } catch {
@@ -2844,7 +2857,7 @@ function saveMonthlyClosing(event) {
  }
  db=next;
  render();
- status.textContent='Fechas guardadas.';
+ status.textContent='Fechas guardadas.'+(gap?' '+gap:'');
 }
 
 const txViewLabels = {accounts:'Cuentas',all:'Movimientos',expense:'Gastos',income:'Ingresos',transfer:'Transferencias'};
@@ -3670,6 +3683,19 @@ function budgetMoneyGs(items,amountOf,currencyOf){
  let sum=0,partial=false;for(const x of items){const c=currencyOf(x),n=Number(amountOf(x)||0);if(c==='PYG')sum+=n;else if(c==='BRL'||c==='USD'){const r=guaraniRate(c);if(r)sum+=n*r;else partial=true}}
  return overviewAmount(Math.round(sum),'PYG')+(partial?' (parcial)':'');
 }
+function fixedPendingItems(month){
+ const {start,end}=closingPeriod(month),items=[];
+ for(const f of db.fixedExpenses){
+  if(f.paidAt||!isClosingDate(f.dueDate))continue;
+  let date=f.dueDate;
+  while(date<=end){
+   if(date>=start&&fixedCount(f,date)<fixedN(f))items.push({f,date,amount:fixedRemaining(f,date)});
+   if(f.repeat!=='monthly')break;
+   const next=nextFixedDate(date,f.anchorDay||Number(f.dueDate.slice(-2)));if(next<=date)break;date=next;
+  }
+ }
+ return items;
+}
 function fixedVisible(){const month=monthInput.value||monthNow();return db.fixedExpenses.filter(f=>!f.paidAt&&inPeriod(f.dueDate,month)).sort((a,b)=>a.dueDate.localeCompare(b.dueDate))}
 function renderBudget(){
  const fixed=budgetView==='fixed',month=monthInput.value||monthNow();
@@ -3678,7 +3704,7 @@ function renderBudget(){
  $('budgetHeading').textContent=fixed?'Gastos fijos del mes':'Límites semanales';$('budgetAdd').textContent=fixed?'+ Gasto fijo':'+ Límite';
  $('weeklyBudgetPane').hidden=fixed;$('fixedBudgetPane').hidden=!fixed;
  let cells;
- if(fixed){const list=fixedVisible(),late=list.filter(f=>f.dueDate<today());cells=[['Pendiente',budgetMoneyGs(list,f=>fixedRemaining(f,f.dueDate),f=>account(f.accountId)?.currency)],['Vencido',budgetMoneyGs(late,f=>fixedRemaining(f,f.dueDate),f=>account(f.accountId)?.currency)]]}
+ if(fixed){const list=fixedPendingItems(month),late=list.filter(x=>x.date<today()),cur=x=>account(x.f.accountId)?.currency;cells=[['Pendiente',budgetMoneyGs(list,x=>x.amount,cur)],['Vencido',budgetMoneyGs(late,x=>x.amount,cur)]]}
  else{const active=db.weeklyBudgets.filter(weeklyIsActive);cells=[['Límites en curso',String(active.length)],['Disponible',budgetMoney(active,weeklyRemaining,b=>b.currency)]]}
  $('budgetSummary').innerHTML=cells.map(([label,value])=>`<div class="tx-summary-cell"><div><span>${esc(label)}</span><strong>${esc(value)}</strong></div></div>`).join('');
  renderFixedExpenses();
