@@ -1958,7 +1958,7 @@ html:has(#modal[open][data-kind="account"]){--top-surface:#5b13d0;background-col
       <button type="button" onclick="show('relatorios')"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V11m5 9V5m5 15v-7m5 7V8"/><path d="M2 21h20"/></svg><span>Informes mensuales</span><span aria-hidden="true">›</span></button>
       <button type="button" onclick="show('cierre')"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V11m5 9V5m5 15v-7m5 7V8"/><path d="M2 21h20"/></svg><span>Cierre mensual</span><span aria-hidden="true">›</span></button>
     </div>
-    <div class="card"><h2>Tema visual</h2><div class="theme-choice" aria-label="Diseño del app"><button type="button" data-skin-choice="default" onclick="setSkin('default')">Mis Finanzas</button><button type="button" data-skin-choice="pierre" onclick="setSkin('pierre')">Pierre</button></div><p class="note">Pierre: aspecto con brillo de color, fuente y formas redondeadas. La estructura es la misma. Oscuro por defecto; elige Claro en Apariencia para la versión clara.</p><p class="note">Versión 22/12/2026 23/12/2026 · balance estimado con gastos fijos</p></div>
+    <div class="card"><h2>Tema visual</h2><div class="theme-choice" aria-label="Diseño del app"><button type="button" data-skin-choice="default" onclick="setSkin('default')">Mis Finanzas</button><button type="button" data-skin-choice="pierre" onclick="setSkin('pierre')">Pierre</button></div><p class="note">Pierre: aspecto con brillo de color, fuente y formas redondeadas. La estructura es la misma. Oscuro por defecto; elige Claro en Apariencia para la versión clara.</p><p class="note">Versión 22/12/2026 23/12/2026 · importes con puntos al escribir</p></div>
     <div class="card"><h2>Apariencia</h2><div class="theme-choice" aria-label="Tema del app"><button type="button" data-theme-choice="light" onclick="setTheme('light')">Claro</button><button type="button" data-theme-choice="dark" onclick="setTheme('dark')">Oscuro</button><button type="button" data-theme-choice="auto" onclick="setTheme('auto')">Automático</button></div><p id="themeStatus" class="note theme-status"></p></div>
 
     <div class="card"><h2>Copia de seguridad</h2><p class="note">Tus datos se guardan únicamente en este navegador y dispositivo. Haz copias de seguridad con frecuencia. Si borras los datos de Safari, cambias de dispositivo o eliminas el sitio, puedes perder tus registros.</p><div class="actions"><button class="btn" type="button" onclick="exportData()">Exportar copia</button><button class="btn secondary" type="button" onclick="$('importFile').click()">Restaurar copia</button></div><input id="importFile" type="file" accept="application/json,.json" class="hidden" onchange="importData(event)"></div>
@@ -2316,7 +2316,7 @@ function renderHomeSummary(month,currency,totals,isTotal) {
  $('homeSummaryGrid').innerHTML=homeSummaryCards.map(([kind,label,path],index)=>`
   <article class="home-summary-card">
    <span class="summary-icon ${kind}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${path}</svg></span>
-   <div><strong>${format(actual[index])}</strong><h3>${label}</h3><p>${estimateLabel}<span>${format(projected[index])}</span></p></div>
+   ${kind==='balance'?`<div><strong>${format(projected[index])}</strong><h3>${label} ${estimateLabel.toLowerCase()}</h3><p>Registrado<span>${format(actual[index])}</span></p></div>`:`<div><strong>${format(actual[index])}</strong><h3>${label}</h3><p>${estimateLabel}<span>${format(projected[index])}</span></p></div>`}
    ${kind==='balance'?'':`<button class="home-summary-open" type="button" aria-label="Ver ${label.toLowerCase()}" onclick="changeTransactionView('${kind}',true)"></button>`}
   </article>`).join('');
 }
@@ -3257,7 +3257,7 @@ function openAccount(id){
   ${stats}
   <section><h3>Banco o institución</h3><div class="acc-banks" role="group" aria-label="Banco o institución">${tiles}</div></section>
   <section><h3>Moneda</h3><div class="acc-seg" role="group" aria-label="Moneda">${segs}</div>${id?'<p class="acc-note">La moneda no se puede cambiar después de crear la cuenta.</p>':''}</section>
-  <section><h3>Saldo inicial</h3><label class="acc-amount${lockedInitial?' locked':''}"><span id="accSym"></span><input id="fInitial" type="number" inputmode="decimal" step="0.01" required value="${esc(a.initial??0)}"${lockedInitial?' disabled':''}></label>${lockedInitial?'<p class="acc-note">Bloqueado porque la cuenta ya tiene movimientos.</p>':'<p class="acc-note">Lo que ya tienes en la cuenta hoy.</p>'}</section>
+  <section><h3>Saldo inicial</h3><label class="acc-amount${lockedInitial?' locked':''}"><span id="accSym"></span><input id="fInitial" type="text" data-money inputmode="decimal" required value="${esc(a.initial??0)}"${lockedInitial?' disabled':''}></label>${lockedInitial?'<p class="acc-note">Bloqueado porque la cuenta ya tiene movimientos.</p>':'<p class="acc-note">Lo que ya tienes en la cuenta hoy.</p>'}</section>
   <input type="hidden" id="fCurrency" value="${esc(cur0)}"><input type="hidden" id="fBank" value="${esc(bank0)}">
  </div>`;
  let picked=!!bank0;
@@ -3322,7 +3322,7 @@ function openTransaction(id,defaultType='expense',defaultAccountId) {
    <label id="entryValueLabel" class="entry-value-label" for="fAmount"></label>
    <div class="entry-value-line">
     <div class="entry-amount">
-     <input id="fAmount" type="number" inputmode="decimal" min="0.01" step="0.01" required value="${esc(t.amount||'')}">
+     <input id="fAmount" type="text" data-money inputmode="decimal" autocomplete="off" required value="${esc(t.amount||'')}">
      <output id="entryAmountText" for="fAmount" aria-hidden="true"></output>
     </div>
     <div class="entry-dropdown entry-currency">
@@ -3405,7 +3405,7 @@ function updateTransactionAppearance() {
 function updateEntryAmount() {
  const currency = $('fCurrency').value;
  $('entryCurrencyText').textContent = currency;
- $('entryAmountText').textContent = overviewAmount(Number($('fAmount').value),currency);
+ $('entryAmountText').textContent = overviewAmount(moneyNum('fAmount'),currency);
 }
 function updateEntryAccounts(preferredId) {
  const list = db.accounts.filter(a=>a.currency===$('fCurrency').value);
@@ -3506,7 +3506,7 @@ function downloadEntryAttachment() {
 
 function saveEntry() {
  if(entryDraft.reading){alert('Espera a que termine de cargarse el archivo.');return}
- const amount=Number($('fAmount').value);
+ const amount=moneyNum('fAmount');
  const accountId=$('fAccount').value;
  const date=$('fDate').value;
  const type=$('fType').value;
@@ -3550,8 +3550,8 @@ function openTransfer(id){
  const t=db.transactions.find(x=>x.id===id)||{}, options=db.accounts.map(a=>[a.id,a.name+' · '+a.currency]);
  startModal(id?'Editar transferencia':'Nueva transferencia','transfer',id);
  const capsule=(key,label,opts,current)=>`<div class="entry-row">${entryIcon(key==='fCategory'?'category':'wallet')}<div><small>${label}</small><div class="entry-dropdown entry-capsule ${key==='fCategory'?'entry-category':'entry-account'}"><span id="${key}Icon"></span><span id="${key}Text"></span><select id="${key}" aria-label="${label}" required>${opt(opts,current)}</select></div></div>${entryIcon('right','entry-trailing')}</div>`;
- $('formFields').innerHTML=`<div class="entry-hero"><div class="entry-toolbar"><button class="entry-cancel" type="button" onclick="$('modal').close()">Cancelar</button><div class="entry-dropdown entry-type">Transferencia</div></div><label class="entry-value-label" for="fAmount">Valor de la transferencia</label><div class="entry-value-line"><div class="entry-amount"><input id="fAmount" type="number" inputmode="decimal" min="0.01" step="any" required value="${esc(t.amount||'')}"><output id="entryAmountText"></output></div><div class="entry-currency"><span id="entryCurrencyText"></span></div></div></div><div class="entry-sheet"><div class="entry-row">${entryIcon('date')}<div class="entry-date-options"><button type="button" data-entry-date="today" onclick="chooseEntryDate('today')">Hoy</button><button type="button" data-entry-date="yesterday" onclick="chooseEntryDate('yesterday')">Ayer</button><button type="button" data-entry-date="other" onclick="chooseEntryDate('other')">Otros</button><input id="fDate" class="hidden" type="date" required value="${esc(t.date||today())}"></div></div><div class="entry-row">${entryIcon('pencil')}<input id="fDescription" class="entry-description" placeholder="Descripción" maxlength="100" value="${esc(t.description||'')}"></div>${capsule('fCategory','Categoría',[['Transferência','Transferencia'],...db.categories.filter(c=>c.type==='transfer'&&c.name!=='Transferência').map(c=>[c.name,c.name])],t.category||'Transferência')}${capsule('fAccount','Cuenta de origen',options,t.accountId||db.accounts[0].id)}${capsule('fTo','Cuenta de destino',options,t.toAccountId||db.accounts[1].id)}<div class="transfer-fx" id="fxFields">${select('Método de conversión','fFxMode',[['received','Importe recibido manual'],['rate','Cotización manual']],'received')}${field('Importe recibido','fReceived','number',t.receivedAmount??'','step="any" min="0"')}${field('Cotización','fRate','number',t.exchangeRate??'','step="any" min="0"')}<p class="note" id="fxHint"></p></div>${id?'<details class="entry-details"><summary>Más detalles</summary><button class="btn danger" type="button" onclick="deleteCurrent()">Eliminar transferencia</button></details>':''}</div>`;
- function refresh(){for(const key of ['fAccount','fTo']){const a=account($(key).value);$(key+'Icon').innerHTML=a&&resolveBank(a)?bankIcon(a):entryIcon('cash');$(key+'Text').textContent=a?.name||'';} const c=account($('fAccount').value)?.currency||'PYG';$('entryCurrencyText').textContent=c;$('entryAmountText').textContent=overviewAmount(Number($('fAmount').value),c);$('fCategoryIcon').innerHTML=customCategoryIcon($('fCategory').value,'transfer','⇄');$('fCategoryText').textContent=categoryLabel($('fCategory').value,'transfer');updateTransferFx();}
+ $('formFields').innerHTML=`<div class="entry-hero"><div class="entry-toolbar"><button class="entry-cancel" type="button" onclick="$('modal').close()">Cancelar</button><div class="entry-dropdown entry-type">Transferencia</div></div><label class="entry-value-label" for="fAmount">Valor de la transferencia</label><div class="entry-value-line"><div class="entry-amount"><input id="fAmount" type="text" data-money inputmode="decimal" autocomplete="off" required value="${esc(t.amount||'')}"><output id="entryAmountText"></output></div><div class="entry-currency"><span id="entryCurrencyText"></span></div></div></div><div class="entry-sheet"><div class="entry-row">${entryIcon('date')}<div class="entry-date-options"><button type="button" data-entry-date="today" onclick="chooseEntryDate('today')">Hoy</button><button type="button" data-entry-date="yesterday" onclick="chooseEntryDate('yesterday')">Ayer</button><button type="button" data-entry-date="other" onclick="chooseEntryDate('other')">Otros</button><input id="fDate" class="hidden" type="date" required value="${esc(t.date||today())}"></div></div><div class="entry-row">${entryIcon('pencil')}<input id="fDescription" class="entry-description" placeholder="Descripción" maxlength="100" value="${esc(t.description||'')}"></div>${capsule('fCategory','Categoría',[['Transferência','Transferencia'],...db.categories.filter(c=>c.type==='transfer'&&c.name!=='Transferência').map(c=>[c.name,c.name])],t.category||'Transferência')}${capsule('fAccount','Cuenta de origen',options,t.accountId||db.accounts[0].id)}${capsule('fTo','Cuenta de destino',options,t.toAccountId||db.accounts[1].id)}<div class="transfer-fx" id="fxFields">${select('Método de conversión','fFxMode',[['received','Importe recibido manual'],['rate','Cotización manual']],'received')}${field('Importe recibido','fReceived','number',t.receivedAmount??'','step="any" min="0"')}${field('Cotización','fRate','number',t.exchangeRate??'','step="any" min="0"')}<p class="note" id="fxHint"></p></div>${id?'<details class="entry-details"><summary>Más detalles</summary><button class="btn danger" type="button" onclick="deleteCurrent()">Eliminar transferencia</button></details>':''}</div>`;
+ function refresh(){for(const key of ['fAccount','fTo']){const a=account($(key).value);$(key+'Icon').innerHTML=a&&resolveBank(a)?bankIcon(a):entryIcon('cash');$(key+'Text').textContent=a?.name||'';} const c=account($('fAccount').value)?.currency||'PYG';$('entryCurrencyText').textContent=c;$('entryAmountText').textContent=overviewAmount(moneyNum('fAmount'),c);$('fCategoryIcon').innerHTML=customCategoryIcon($('fCategory').value,'transfer','⇄');$('fCategoryText').textContent=categoryLabel($('fCategory').value,'transfer');updateTransferFx();}
  for(const k of ['fAccount','fTo','fFxMode','fAmount','fReceived','fRate','fCategory']){$(k).addEventListener('input',refresh);$(k).addEventListener('change',refresh);}
  $('fDate').onchange=()=>updateEntryDate();updateEntryDate();refresh();
 }
@@ -3559,7 +3559,7 @@ function updateTransferFx(){
  const from=account($('fAccount').value)?.currency,to=account($('fTo').value)?.currency,cross=from!==to,manual=$('fFxMode').value==='rate';
  $('fxFields').hidden=!cross;$('fReceived').disabled=!cross||manual;$('fRate').disabled=!cross||!manual;
  $('fReceived').required=cross&&!manual;$('fRate').required=cross&&manual;
- const amount=Number($('fAmount').value),rate=Number($('fRate').value),received=Number($('fReceived').value);
+ const amount=moneyNum('fAmount'),rate=Number($('fRate').value),received=Number($('fReceived').value);
  $('fxHint').textContent='1 '+from+' = '+to+' (unidades de destino por unidad de origen)';
  if(!cross)return;
  if(manual)$('fReceived').value=amount>0&&rate>0?Number((amount*rate).toFixed(to==='PYG'?0:2)):'';
@@ -3574,12 +3574,12 @@ function saveForm(e){
   if(!name)return;
   const item={
    id:editing||uid(),name,currency:editing?account(editing).currency:value('fCurrency'),
-   initial:editing&&$('fInitial').disabled?account(editing).initial:Number(value('fInitial')),bank:value('fBank')
+   initial:editing&&$('fInitial').disabled?account(editing).initial:moneyNum('fInitial'),bank:value('fBank')
   };
   if(editing)db.accounts=db.accounts.map(a=>a.id===editing?item:a);
   else db.accounts.push(item);
  }else{
-  const amount=Number(value('fAmount')),accountId=value('fAccount'),toAccountId=value('fTo');
+  const amount=moneyNum('fAmount'),accountId=value('fAccount'),toAccountId=value('fTo');
   if(!Number.isFinite(amount)||amount<=0)return alert('Ingresa un importe válido.');
   if(accountId===toAccountId)return alert('Selecciona cuentas distintas.');
   const cross=account(accountId)?.currency!==account(toAccountId)?.currency;
@@ -3640,7 +3640,7 @@ function openWeeklyLimit(id){
  $('weeklyFields').innerHTML=`<input type="hidden" id="weeklyMode" value="limit"><input type="hidden" id="weeklyBudgetId" value="${esc(b?.id||'')}">
  <label for="weeklyName">Nombre (opcional)</label><input id="weeklyName" maxlength="50" placeholder="Ej.: Gastos personales" value="${esc(b ? weeklyName(b) : '')}">
  <label for="weeklyCurrency">Moneda</label><select id="weeklyCurrency" ${b?'disabled':''}>${currencies.map(c=>`<option value="${c}" ${c===(b?.currency||'PYG')?'selected':''}>${c}</option>`).join('')}</select>
- <label for="weeklyLimitAmount">Límite para 7 días</label><input id="weeklyLimitAmount" type="number" inputmode="decimal" min="0.01" step="0.01" required value="${esc(b?.limit??'')}">
+ <label for="weeklyLimitAmount">Límite para 7 días</label><input id="weeklyLimitAmount" type="text" data-money inputmode="decimal" autocomplete="off" required value="${esc(b?.limit??'')}">
  ${b?'<p class="note">Si modificas el importe, se conservan las fechas y los gastos del límite.</p>':'<p class="note">Los 7 días comienzan cuando guardas el límite.</p>'}`;
  $('weeklyDialog').showModal();
 }
@@ -3653,7 +3653,7 @@ function openWeeklyExpense(id){
 $('weeklyForm').addEventListener('submit',e=>{
  e.preventDefault();const id=$('weeklyBudgetId').value,mode=$('weeklyMode').value;
  if(mode==='limit'){
-  const limit=Number($('weeklyLimitAmount').value);if(!Number.isFinite(limit)||limit<=0){alert('Ingresa un límite válido.');return}
+  const limit=moneyNum('weeklyLimitAmount');if(!Number.isFinite(limit)||limit<=0){alert('Ingresa un límite válido.');return}
   const b=db.weeklyBudgets.find(x=>x.id===id);
   if(b){b.limit=limit;b.name=$('weeklyName').value.trim()||'Límite semanal'}
   else db.weeklyBudgets.push({id:uid(),name:$('weeklyName').value.trim()||'Límite semanal',currency:$('weeklyCurrency').value,limit,startsAt:new Date().toISOString(),expenses:[]});
@@ -3752,8 +3752,8 @@ function openFixedExpense(id){
  const f=db.fixedExpenses.find(x=>x.id===id);if(f?.paidAt)return;
  const cats=db.categories.filter(c=>c.type==='expense').map(c=>c.name);if(f?.category&&!cats.includes(f.category))cats.push(f.category);if(!cats.length)cats.push('Outras despesas');
  $('fixedExpenseTitle').textContent=f?'Editar gasto fijo':'Nuevo gasto fijo';
- $('fixedExpenseFields').innerHTML=`<input id="fixedId" type="hidden" value="${esc(f?.id||'')}"><div class="entry-hero"><div class="entry-toolbar"><button type="button" class="entry-cancel" onclick="$('fixedExpenseDialog').close()">Cancelar</button><span class="entry-type">${f?'Editar gasto fijo':'Gasto fijo'}</span></div><label class="entry-value-label" for="fixedAmount">Importe</label><div class="entry-value-line"><div class="entry-amount"><input id="fixedAmount" type="number" inputmode="decimal" min="0.01" step="0.01" required placeholder="0" value="${esc(f?.amount??'')}"></div><span class="entry-currency" id="fixedCurrency"></span></div></div><div class="entry-sheet"><label class="entry-row">${entryIcon('date')}<span>Fecha a pagar</span><input id="fixedDate" type="date" required value="${esc(f?.dueDate||today())}"></label><label class="entry-row">${entryIcon('pencil')}<input id="fixedName" class="entry-description" required maxlength="100" placeholder="Descripción" value="${esc(f?.name||'')}"></label><label class="entry-row">${entryIcon('category')}<span>Categoría</span><select id="fixedCategory">${cats.map(c=>`<option value="${esc(c)}" ${c===f?.category?'selected':''}>${esc(categoryLabel(c,'expense'))}</option>`).join('')}</select></label><label class="entry-row">${entryIcon('account')}<span>Cuenta de pago</span><select id="fixedAccount" required>${db.accounts.map(a=>`<option value="${esc(a.id)}" ${a.id===f?.accountId?'selected':''}>${esc(a.name)} · ${esc(a.currency)}</option>`).join('')}</select></label><label class="entry-row">${entryIcon('date')}<span>Repetición</span><select id="fixedRepeat"><option value="monthly" ${f?.repeat!=='once'?'selected':''}>Cada mes</option><option value="once" ${f?.repeat==='once'?'selected':''}>Una sola vez</option></select></label><label class="entry-row">${entryIcon('date')}<span>Cuotas dentro del mes</span><input id="fixedCuotas" type="number" inputmode="numeric" min="1" max="60" step="1" value="${esc(f?.cuotas||1)}"></label><p class="note" id="fixedCuotaInfo" hidden></p><label class="entry-row">${entryIcon('date')}<span>Aviso en el celular</span><select id="fixedRemind"><option value="">Sin aviso</option>${[[0,'El mismo día'],[1,'1 día antes'],[2,'2 días antes'],[3,'3 días antes'],[7,'7 días antes']].map(([d,l])=>`<option value="${d}" ${f?.remind&&f.remind.days===d?'selected':''}>${l}</option>`).join('')}</select></label><label class="entry-row" id="fixedRemindTimeRow" ${f?.remind?'':'hidden'}>${entryIcon('date')}<span>Hora del aviso</span><input id="fixedRemindTime" type="time" value="${esc(f?.remind?.time||'09:00')}"></label><p class="note">El aviso se agrega a tu Calendario del iPhone y suena en la fecha elegida. El saldo solo se descontará al confirmar el pago.</p></div>`;
- const cuotaInfo=()=>{const n=Math.floor(Number($('fixedCuotas').value)),t=Number($('fixedAmount').value),cur=account($('fixedAccount').value)?.currency||'PYG';$('fixedCuotaInfo').hidden=!(n>=2);if(n>=2)$('fixedCuotaInfo').textContent=(t>0)?`El importe es el total de cada vencimiento. Lo pagas en ${n} cuotas, cuando quieras dentro del período: ${overviewAmount(fixedBase(t,n,cur),cur)} cada una (la última ajusta la diferencia).`:'El importe es el total de cada vencimiento.'};['fixedCuotas','fixedAmount','fixedAccount'].forEach(i=>{$(i).addEventListener('input',cuotaInfo);$(i).addEventListener('change',cuotaInfo)});cuotaInfo();
+ $('fixedExpenseFields').innerHTML=`<input id="fixedId" type="hidden" value="${esc(f?.id||'')}"><div class="entry-hero"><div class="entry-toolbar"><button type="button" class="entry-cancel" onclick="$('fixedExpenseDialog').close()">Cancelar</button><span class="entry-type">${f?'Editar gasto fijo':'Gasto fijo'}</span></div><label class="entry-value-label" for="fixedAmount">Importe</label><div class="entry-value-line"><div class="entry-amount"><input id="fixedAmount" type="text" data-money inputmode="decimal" autocomplete="off" required placeholder="0" value="${esc(f?.amount??'')}"></div><span class="entry-currency" id="fixedCurrency"></span></div></div><div class="entry-sheet"><label class="entry-row">${entryIcon('date')}<span>Fecha a pagar</span><input id="fixedDate" type="date" required value="${esc(f?.dueDate||today())}"></label><label class="entry-row">${entryIcon('pencil')}<input id="fixedName" class="entry-description" required maxlength="100" placeholder="Descripción" value="${esc(f?.name||'')}"></label><label class="entry-row">${entryIcon('category')}<span>Categoría</span><select id="fixedCategory">${cats.map(c=>`<option value="${esc(c)}" ${c===f?.category?'selected':''}>${esc(categoryLabel(c,'expense'))}</option>`).join('')}</select></label><label class="entry-row">${entryIcon('account')}<span>Cuenta de pago</span><select id="fixedAccount" required>${db.accounts.map(a=>`<option value="${esc(a.id)}" ${a.id===f?.accountId?'selected':''}>${esc(a.name)} · ${esc(a.currency)}</option>`).join('')}</select></label><label class="entry-row">${entryIcon('date')}<span>Repetición</span><select id="fixedRepeat"><option value="monthly" ${f?.repeat!=='once'?'selected':''}>Cada mes</option><option value="once" ${f?.repeat==='once'?'selected':''}>Una sola vez</option></select></label><label class="entry-row">${entryIcon('date')}<span>Cuotas dentro del mes</span><input id="fixedCuotas" type="number" inputmode="numeric" min="1" max="60" step="1" value="${esc(f?.cuotas||1)}"></label><p class="note" id="fixedCuotaInfo" hidden></p><label class="entry-row">${entryIcon('date')}<span>Aviso en el celular</span><select id="fixedRemind"><option value="">Sin aviso</option>${[[0,'El mismo día'],[1,'1 día antes'],[2,'2 días antes'],[3,'3 días antes'],[7,'7 días antes']].map(([d,l])=>`<option value="${d}" ${f?.remind&&f.remind.days===d?'selected':''}>${l}</option>`).join('')}</select></label><label class="entry-row" id="fixedRemindTimeRow" ${f?.remind?'':'hidden'}>${entryIcon('date')}<span>Hora del aviso</span><input id="fixedRemindTime" type="time" value="${esc(f?.remind?.time||'09:00')}"></label><p class="note">El aviso se agrega a tu Calendario del iPhone y suena en la fecha elegida. El saldo solo se descontará al confirmar el pago.</p></div>`;
+ const cuotaInfo=()=>{const n=Math.floor(Number($('fixedCuotas').value)),t=moneyNum('fixedAmount'),cur=account($('fixedAccount').value)?.currency||'PYG';$('fixedCuotaInfo').hidden=!(n>=2);if(n>=2)$('fixedCuotaInfo').textContent=(t>0)?`El importe es el total de cada vencimiento. Lo pagas en ${n} cuotas, cuando quieras dentro del período: ${overviewAmount(fixedBase(t,n,cur),cur)} cada una (la última ajusta la diferencia).`:'El importe es el total de cada vencimiento.'};['fixedCuotas','fixedAmount','fixedAccount'].forEach(i=>{$(i).addEventListener('input',cuotaInfo);$(i).addEventListener('change',cuotaInfo)});cuotaInfo();
 $('fixedRemind').addEventListener('change',()=>{$('fixedRemindTimeRow').hidden=$('fixedRemind').value===''});const updateCurrency=()=>{$('fixedCurrency').textContent=account($('fixedAccount').value)?.currency||''};$('fixedAccount').addEventListener('change',updateCurrency);updateCurrency();
  $('fixedExpenseDialog').showModal();
 }
@@ -3783,7 +3783,7 @@ async function sendFixedReminder(id){
 window.sendFixedReminder=sendFixedReminder;
 function commitFixedData(next){try{localStorage.setItem(KEY,JSON.stringify(next))}catch{alert('No se pudo guardar. Comprueba el espacio de almacenamiento disponible.');return false}db=next;render();return true}
 function saveFixedExpense(e){
- e.preventDefault();const id=$('fixedId').value,existing=db.fixedExpenses.find(f=>f.id===id),a=account($('fixedAccount').value),amount=Number($('fixedAmount').value),date=$('fixedDate').value,name=$('fixedName').value.trim();
+ e.preventDefault();const id=$('fixedId').value,existing=db.fixedExpenses.find(f=>f.id===id),a=account($('fixedAccount').value),amount=moneyNum('fixedAmount'),date=$('fixedDate').value,name=$('fixedName').value.trim();
  if(id&&!existing){alert('Este gasto fijo ya no existe.');return}
  if(!a||!name||!Number.isFinite(amount)||amount<=0||!isClosingDate(date)){alert('Completa un nombre, cuenta, importe y fecha válidos.');return}
  const f={...existing,id:existing?.id||uid(),name,accountId:a.id,currency:a.currency,amount,category:$('fixedCategory').value,dueDate:date,repeat:$('fixedRepeat').value,cuotas:Math.max(1,Math.min(60,Math.floor(Number($('fixedCuotas').value))||1)),anchorDay:existing?.dueDate===date?existing.anchorDay||Number(date.slice(-2)):Number(date.slice(-2))};
@@ -3994,6 +3994,44 @@ let _loadedDay=today();
 function selectCurrentPeriod(){const m=periodForDate(today());if(m&&monthInput.value!==m){monthInput.value=m;render()}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&_loadedDay!==today()){_loadedDay=today();selectCurrentPeriod()}});
 monthInput.value=periodForDate(today());
+
+/* ===== Importes con puntos de millar mientras se escribe ===== */
+function moneyCurrencyOf(el){
+ const g=id=>document.getElementById(id);
+ if(el.id==='fixedAmount')return account(g('fixedAccount')?.value)?.currency||'PYG';
+ if(el.id==='weeklyLimitAmount')return g('weeklyCurrency')?.value||'PYG';
+ if(el.id==='fInitial')return g('fCurrency')?.value||'PYG';
+ if(el.id==='fAmount'){const c=g('fCurrency');if(c&&c.value)return c.value;return account(g('fAccount')?.value)?.currency||'PYG'}
+ return 'PYG';
+}
+function moneyNum(id){const el=document.getElementById(id);if(!el)return NaN;const v=String(el.value).trim();if(v==='')return NaN;const n=Number(v.replace(/\./g,'').replace(',','.'));return Number.isFinite(n)?n:NaN}
+function moneyGroup(intDigits){return intDigits.replace(/\B(?=(\d{3})+(?!\d))/g,'.')}
+function moneyFormat(n,cur){if(!Number.isFinite(n))return '';if(cur==='PYG')return moneyGroup(String(Math.round(n)));const [i,d]=Math.abs(n).toFixed(2).split('.');const dd=d.replace(/0+$/,'');return (n<0?'-':'')+moneyGroup(i)+(dd?','+dd:'')}
+function moneyReformat(el,typed){
+ const cur=moneyCurrencyOf(el),raw=el.value,caret=el.selectionStart??raw.length;
+ let s=raw;
+ if(typed&&(typed===','||typed==='.')&&cur!=='PYG'){const p=caret-1;if(p>=0&&s[p]===typed)s=s.slice(0,p)+'\u0001'+s.slice(p+1)}
+ let before=0;for(let i=0;i<Math.min(caret,s.length);i++)if(/[0-9\u0001,]/.test(s[i]))before++;
+ let intPart='',dec=null;
+ if(cur==='PYG'){intPart=s.replace(/\D/g,'')}
+ else{
+  const mark=s.indexOf('\u0001'),comma=s.lastIndexOf(',');
+  const di=mark>=0&&comma<0?mark:(comma>=0?comma:-1);
+  if(di>=0){intPart=s.slice(0,di).replace(/\D/g,'');dec=s.slice(di+1).replace(/\D/g,'').slice(0,2)}
+  else intPart=s.replace(/\D/g,'');
+ }
+ intPart=intPart.replace(/^0+(?=\d)/,'');
+ let out=moneyGroup(intPart)+(dec!==null?','+dec:'');
+ if(out===''&&dec===null)out='';
+ el.value=out;
+ let pos=0,cnt=0;
+ if(before===0)pos=0;else{for(pos=0;pos<out.length&&cnt<before;pos++)if(/[0-9,]/.test(out[pos])||false)cnt++}
+ try{el.setSelectionRange(pos,pos)}catch{}
+}
+document.addEventListener('input',e=>{const el=e.target;if(el&&el.matches&&el.matches('input[data-money]'))moneyReformat(el,e.data)},true);
+document.addEventListener('change',e=>{if(!(e.target&&e.target.matches&&e.target.matches('select, input[type=hidden]')))return;const root=e.target.closest('dialog,form')||document;root.querySelectorAll('input[data-money]').forEach(el=>{const n=moneyNum(el.id);if(Number.isFinite(n)){el.value=moneyFormat(n,moneyCurrencyOf(el))}})},true);
+new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes){if(n.nodeType!==1)continue;const list=n.matches&&n.matches('input[data-money]')?[n]:[...n.querySelectorAll?.('input[data-money]')||[]];
+ for(const el of list){if(el.dataset.fmt)continue;el.dataset.fmt='1';const n0=Number(el.value);if(el.value!==''&&Number.isFinite(n0))el.value=moneyFormat(n0,moneyCurrencyOf(el))}}}).observe(document.body,{childList:true,subtree:true});
 show('inicio');if(loadProblem)setTimeout(()=>alert('No se pudieron leer los datos guardados en este dispositivo. Se conservó una copia de recuperación. Antes de registrar algo nuevo, restaura tu última copia de seguridad desde Ajustes.'),400);
 /* PWA update check: preserve financial data and avoid refreshing open forms. */
 (function(){
