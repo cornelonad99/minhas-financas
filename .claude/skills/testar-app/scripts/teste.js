@@ -109,6 +109,13 @@ const DADOS = {
     igual('atalho grava ao confirmar', (await gravado(p)).transactions.length, 5);
     await p.context().close();
 
+    p = await abrir({ query: '?atalho=despesa&valor=50000&conta=conta%20teste&categoria=Inexistente' });
+    await p.waitForSelector('#modal[open]');
+    ok('atalho avisa categoria desconhecida', await p.locator('#shortcutNotice').isVisible());
+    await p.selectOption('#fCategory', 'Moradia');
+    ok('aviso some ao escolher a categoria', await p.locator('#shortcutNotice').isHidden());
+    await p.context().close();
+
     p = await abrir({ dados: null });
     igual('primeiro uso sem contas', await p.evaluate(() => db.accounts.length), 0);
     await p.context().close();

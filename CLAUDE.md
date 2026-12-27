@@ -9,7 +9,7 @@ Guia do projeto para o Claude Code. Descreve o que o app faz, como está organiz
 - App de finanças pessoais, de um único usuário, pensado para iPhone (PWA instalado na tela de início).
 - Nome no manifesto: "Minhas Finanças"; título da página: "Mis Finanzas".
 - **Toda a interface é em espanhol** (`lang="es-PY"`). Textos novos na tela devem ser em espanhol. As categorias padrão são gravadas em português e traduzidas só na exibição.
-- HTML, CSS e JavaScript puros: sem framework, dependências, build, testes automatizados, backend ou login.
+- HTML, CSS e JavaScript puros: sem framework, dependências, build, backend ou login.
 - Os dados ficam só no `localStorage` do navegador. Não há sincronização entre aparelhos; a proteção é exportar a cópia de segurança.
 - Moedas: `PYG` (guarani, sem decimais), `BRL` e `USD`.
 - Publicação: https://cornelonad99.github.io/minhas-financas/ (branch padrão `main`).
@@ -22,7 +22,7 @@ Guia do projeto para o Claude Code. Descreve o que o app faz, como está organiz
 | `sw.js` | Service worker: busca HTML novo ao abrir e usa o cache quando offline |
 | `manifest.webmanifest` | Manifesto do PWA |
 | `icon-180/192/512.png` | Ícones |
-| `COMO_CRIAR_ATALHO.txt` | Instruções do atalho do iOS (**desatualizado**, ver "Problemas conhecidos") |
+| `COMO_CRIAR_ATALHO.txt` | Instruções do atalho de despesa do iOS (ver "Atalho do iOS") |
 
 ### Estrutura do `index.html`
 
@@ -49,6 +49,8 @@ python3 -m http.server 8000
 
 Abra `http://localhost:8000` em largura de celular (~390 px), com dados fictícios. Verifique erros no console, as telas afetadas e os temas claro e escuro.
 
+Comandos do projeto (em `.claude/skills/`): `/testar-app` (inclui um teste automático com dados fictícios), `/nova-funcao` e `/publicar`.
+
 ## Dados
 
 Tudo fica no objeto global `db`, gravado em JSON na chave `minhas_financas_v1`.
@@ -64,7 +66,7 @@ Tudo fica no objeto global `db`, gravado em JSON na chave `minhas_financas_v1`.
 | `monthlyClosings` | `{ "AAAA-MM": { start, end } }`, períodos personalizados |
 | `accountOrder` | Ordem das contas (ids) |
 | `homeSections` | Seções visíveis no Início |
-| `weeklyBudgets` | Modelo semanal antigo; mantido nos dados, sem uso na tela atual |
+| `weeklyBudgets` | Modelo semanal antigo; mantido só para compatibilidade dos dados e backups; não há código que o edite |
 
 Opcionais em `transactions`:
 
@@ -114,7 +116,8 @@ Outras chaves do `localStorage`:
 ### Proteções
 
 - Conta com transações não troca o saldo inicial; a moeda nunca muda depois de criada.
-- Conta com transações ou gastos fixos, e categoria em uso, não podem ser excluídas.
+- Conta com transações, gastos fixos ou pendentes (`receivables`) não pode ser excluída.
+- Categoria usada em transações, pendentes, gastos fixos ou orçamentos mensais não pode ser excluída. Renomeá-la atualiza todos eles; se criar outro campo que guarde o nome da categoria, inclua-o em `addCategory` e `deleteCategoryAt`.
 - Restaurar uma cópia valida o arquivo, pede confirmação e baixa antes os dados atuais. O arquivo tem `app: "minhas-financas"`, `version: 1` e `data`.
 
 ### Valores digitados
@@ -123,7 +126,26 @@ Campos com `data-money` recebem pontos de milhar durante a digitação. Leia com
 
 ### Categoria automática
 
-Ao digitar a descrição de um lançamento novo, sugere a categoria pelo histórico e depois por palavras-chave. Para quando o usuário escolhe manualmente e não age ao editar nem em gastos de orçamento.
+Ao digitar a descrição de um lançamento novo, sugere a categoria pelo histórico e depois por palavras-chave. Para quando o usuário escolhe manualmente e não age ao editar nem em gastos de orçamento. `lockAutoCategory()` a desliga no formulário aberto (usado pelo atalho).
+
+### Atalho do iOS
+
+`openShortcutExpense()` lê `?atalho=despesa&valor=&conta=&categoria=&descricao=` no `DOMContentLoaded` (depois do script `mf-auto-category`) e abre o formulário de gasto preenchido. **Nunca salva sozinho**: o usuário confirma.
+
+- Os parâmetros não são confiáveis: use só `.value` e `textContent`, nunca `innerHTML`. Eles são removidos da URL com `history.replaceState`, preservando os demais.
+- Conta (`shortcutAccount`): ignora acentos e maiúsculas; nome exato ou, se não houver, palavras inteiras do nome. Sem resultado único, nenhuma conta fica selecionada e salvar exige escolher uma.
+- Categoria (`shortcutCategory`): aceita o nome gravado ou o rótulo em espanhol. Se for válida, a categoria automática não a troca; se não, vale a padrão ou a sugerida pela descrição.
+- Valor (`shortcutAmount`): aceita `50000`, `50.000`, `1.234,56`, `1,234.56`, `12.5`, `.5` e símbolos de moeda.
+  - Com ponto e vírgula, o último é o decimal; um mesmo separador repetido é milhar.
+  - Um único separador é decimal, exceto se tiver de 1 a 3 dígitos antes (sem começar com 0) e exatamente 3 depois: `12.345` e `12,345` são 12345; `0.500` é 0,5; `1234.567` é decimal.
+  - Arredonda a 2 decimais, ou a inteiro em `PYG`. O que arredonda a 0 é inválido.
+  - O valor original é reaplicado ao trocar a moeda, até o usuário editar o importe.
+- Avisos em `#shortcutNotice`, dentro do formulário, atualizados conforme a moeda, a conta, a categoria e o importe:
+  - conta ausente, desconhecida ou ambígua, ou encontrada só por parte do nome (mostra a escolhida);
+  - valor ausente, inválido ou arredondado; em `BRL`/`USD`, também o separador único lido como milhar;
+  - categoria desconhecida. Categoria ou descrição **ausentes** não geram aviso.
+- Fora do formulário: sem contas, abre "Cuentas" com um `alert`; `atalho` diferente de `despesa` só mostra um `alert`; com dados corrompidos (`loadProblem`), remove os parâmetros e deixa só o aviso de recuperação.
+- Com o formulário aberto, a atualização automática não recarrega a página.
 
 ## Telas
 
@@ -149,7 +171,6 @@ Navegação por `show(id)`; quase tudo é redesenhado por `render()`.
 
 - `applyTheme()` usa sempre o visual `pierre`: escuro das 20h às 5h e claro no restante, pela hora do aparelho, não pela preferência do sistema.
 - As regras base do `pierre` são escuras; o claro usa `html[data-skin="pierre"][data-theme="light"]`. Altere os dois.
-- As telas `pHome`, `pActivity`, `pMore` e a barra `pNav` estão **desativadas** (`pOn()` retorna `false`). Editá-las não muda o app visível.
 - Respeite `prefers-reduced-motion` e as áreas seguras do iPhone (`env(safe-area-inset-*)`).
 
 ## Atualização e modo offline
@@ -159,21 +180,18 @@ Navegação por `show(id)`; quase tudo é redesenhado por `render()`.
 - Mudanças no `index.html` não exigem trocar o nome do cache. Se trocar, mantenha o prefixo `minhas-financas-`, usado para achar cópias offline antigas.
 - O texto de versão em "Más opciones" é manual.
 
-## Problemas conhecidos
-
-Encontrados na leitura do código; ainda não corrigidos.
-
-1. **Atalho do iOS não funciona**: o código que lia `?atalho=despesa&...` foi removido no commit `c7be009`. O app ignora a URL descrita em `COMO_CRIAR_ATALHO.txt`.
-2. **Renomear categoria** não atualiza `monthlyBudgets`, que fica com o nome antigo. Excluir uma categoria também não verifica se um orçamento a usa.
-3. **Excluir conta** não verifica `receivables`; o pendente passa a mostrar "Cuenta eliminada".
-4. `detailMovementRow` usa uma variável `status` não definida ali: o texto acessível Realizado/Pendiente fica vazio.
-5. O formulário de gasto fixo pede o ícone `account`, que não existe em `entryIconPaths`; o ícone de "Cuenta de pago" sai em branco.
-6. O texto "Acerca de" diz que não há conversão automática de moedas, mas o total em guaranis a faz.
-7. Há código sem uso: telas `p*`, formulários semanais antigos (`openWeeklyLimit`, `openWeeklyExpense`), `SKIN_KEY`, `fixedVisible` e `budgetMoney`.
-
 ## Cuidados ao alterar
 
 - Não quebre a leitura de dados e backups existentes: campos novos devem ser opcionais e ter valor padrão, inclusive em `importData`.
 - Teste saldo, período, moedas e pendentes ao mexer em cálculos.
 - Não adicione envio de dados a serviços externos sem pedido explícito.
 - Atualize este arquivo quando mudar dados, regras ou telas.
+
+## Erros a não repetir (atendimento)
+
+Anote aqui erros de processo ou de comunicação, com a regra que os evita.
+
+- **Links:** quando o usuário precisar abrir uma página, envie o endereço completo (`https://...`) sozinho em uma linha, fora de bloco de código, para poder tocar e abrir. Bloco de código só se ele pedir para copiar. Não diga que o link "está na tela": diga onde tocar e o que fazer depois.
+- **Passo a passo:** o usuário prefere instruções curtas. Dê só o próximo passo e resolva o que for possível sem ele.
+- **Acesso ao GitHub:** confira cedo se o envio funciona (`git push --dry-run origin HEAD`). Se der erro 403, avise logo, envie o link de reconexão https://claude.ai/connect-github e não repita o envio até o usuário dizer que reconectou.
+- **Trabalho só na sessão:** enquanto o envio não funcionar, deixe claro que os arquivos ainda não estão no GitHub e podem se perder.
