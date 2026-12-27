@@ -116,6 +116,82 @@ const DADOS = {
     ok('aviso some ao escolher a categoria', await p.locator('#shortcutNotice').isHidden());
     await p.context().close();
 
+    // Conta automática
+    const g = (id, accountId, description, date) => ({ id, type: 'expense', accountId, amount: 1, date, category: 'Alimentação', description, created: id });
+    const comHistorico = {
+      ...DADOS, monthlyBudgets: [], fixedExpenses: [],
+      accounts: [...DADOS.accounts, { id: 'c', name: 'Otra Teste', currency: 'PYG', initial: 0, bank: '' }],
+      transactions: [
+        g('h1', 'c', 'Nafta Shell', '2026-06-01'), g('h2', 'b', 'Suscripción', '2026-06-02'),
+        g('h3', 'a', 'Farmacia', '2026-05-01'), g('h4', 'a', 'Farmacia', '2026-05-02'),
+        g('h5', 'c', 'Farmacia', '2026-06-03'), g('h6', 'c', 'Farmacia', '2026-06-04'),
+      ],
+    };
+    p = await abrir({ dados: comHistorico });
+    const conta = () => p.evaluate(() => [$('fAccount').value, $('fCurrency').value]);
+    const dica = () => p.evaluate(() => { const e = $('autoAccHint'); return e && !e.hidden ? e.textContent : ''; });
+    const novo = (tipo = 'expense', c) => p.evaluate(([t, x]) => { $('modal').close(); openTransaction(undefined, t, x || undefined); }, [tipo, c]);
+    await novo();
+    await p.fill('#fAmount', '50000');
+    await p.fill('#fDescription', 'nafta');
+    igual('conta automática pelo histórico', await conta(), ['c', 'PYG']);
+    ok('conta automática avisa', (await dica()).startsWith('Cuenta elegida automáticamente'));
+    await p.waitForTimeout(500);
+    await p.screenshot({ path: path.join(OUT, 'conta-automatica.png') });
+    await p.fill('#fDescription', 'zzz');
+    igual('sem histórico volta à conta inicial', [await conta(), await dica()], [['a', 'PYG'], '']);
+    await p.fill('#fDescription', 'suscripcion');
+    igual('valor já digitado não muda a moeda', [await conta(), await p.evaluate(() => moneyNum('fAmount'))], [['a', 'PYG'], 50000]);
+    ok('avisa conta habitual em outra moeda', (await dica()).includes('Reserva Teste (BRL)'), await dica());
+    await p.selectOption('#fCurrency', 'BRL');
+    igual('trocar a moeda na mão usa a conta habitual', await conta(), ['b', 'BRL']);
+    await novo();
+    await p.fill('#fDescription', 'suscripcion');
+    igual('valor vazio pode mudar a moeda', await conta(), ['b', 'BRL']);
+    await p.fill('#fDescription', 'farmacia');
+    igual('usos recentes pesam mais', await conta(), ['c', 'PYG']);
+    await p.selectOption('#fAccount', 'a');
+    await p.fill('#fDescription', 'nafta shell');
+    igual('escolha manual da conta é mantida', [await conta(), await dica()], [['a', 'PYG'], '']);
+    await novo();
+    await p.fill('#fAmount', '1000');
+    await p.fill('#fDescription', 'nafta');
+    await p.click('#form button[type=submit]');
+    igual('grava na conta automática', (await gravado(p)).transactions.slice(-1).map((t) => [t.accountId, t.amount]), [['c', 1000]]);
+    await novo('income');
+    await p.fill('#fDescription', 'nafta');
+    igual('receita não usa conta automática', (await conta())[0], 'a');
+    await novo('expense', 'a');
+    await p.fill('#fDescription', 'nafta');
+    igual('conta definida ao abrir é mantida', (await conta())[0], 'a');
+    await p.evaluate(() => { $('modal').close(); openTransaction('h3'); });
+    await p.fill('#fDescription', 'nafta');
+    igual('editar não troca a conta', (await conta())[0], 'a');
+    await p.evaluate(() => $('modal').close());
+    await p.evaluate(() => { db.monthlyBudgets = [{ id: 'o', name: 'Lazer', category: 'Moradia', currency: 'PYG', limit: 9, from: '2026-06' }]; openBudgetExpense('o'); });
+    await p.fill('#fDescription', 'suscripcion');
+    igual('gasto de orçamento mantém a moeda', (await conta())[1], 'PYG');
+    await p.fill('#fDescription', 'nafta');
+    igual('gasto de orçamento usa a conta habitual', [await conta(), await p.inputValue('#fCategory')], [['c', 'PYG'], 'Moradia']);
+    await p.fill('#fAmount', '5');
+    await p.click('#form button[type=submit]');
+    igual('gasto de orçamento fica vinculado', (await gravado(p)).transactions.slice(-1)[0].budgetId, 'o');
+    await p.evaluate(() => { openBudgetExpense('o'); $('modal').close(); openTransaction(undefined, 'expense'); });
+    await p.fill('#fAmount', '6');
+    await p.click('#form button[type=submit]');
+    igual('gasto normal não herda o orçamento', (await gravado(p)).transactions.slice(-1)[0].budgetId ?? null, null);
+    await p.context().close();
+
+    p = await abrir({ dados: comHistorico, query: '?atalho=despesa&valor=50000&categoria=vivienda&descricao=nafta' });
+    await p.waitForSelector('#modal[open]');
+    igual('atalho sem conta usa o histórico', [await conta(), await p.inputValue('#fCategory')], [['c', 'PYG'], 'Moradia']);
+    ok('atalho sem conta: aviso some', !(await p.locator('#shortcutNotice').isVisible()));
+    await p.context().close();
+    p = await abrir({ dados: comHistorico, query: '?atalho=despesa&valor=50000&conta=Inexistente&descricao=nafta' });
+    await p.waitForSelector('#modal[open]');
+    igual('atalho com conta desconhecida não adivinha', (await conta())[0], '');
+    await p.context().close();
+
     p = await abrir({ dados: null });
     igual('primeiro uso sem contas', await p.evaluate(() => db.accounts.length), 0);
     await p.context().close();

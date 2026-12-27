@@ -128,12 +128,21 @@ Campos com `data-money` recebem pontos de milhar durante a digitação. Leia com
 
 Ao digitar a descrição de um lançamento novo, sugere a categoria pelo histórico e depois por palavras-chave. Para quando o usuário escolhe manualmente e não age ao editar nem em gastos de orçamento. `lockAutoCategory()` a desliga no formulário aberto (usado pelo atalho).
 
+### Conta automática
+
+Ao digitar a descrição de um **gasto** novo, `accAuto()` (script `mf-auto-category`) escolhe a conta usada em gastos anteriores com descrição igual, com palavras em comum ou com o mesmo começo, nessa ordem. Usos recentes pesam mais.
+
+- Sem histórico parecido, volta à conta inicial do formulário. O aviso aparece em `#autoAccHint`.
+- Só troca a moeda se o valor ainda estiver vazio e o usuário não a tiver escolhido. Senão, procura contas da mesma moeda; se o costume for uma conta de outra moeda, apenas avisa.
+- Para quando o usuário escolhe a conta. Não age ao editar, em receitas, pendentes ou transferências, nem se o formulário já abriu com uma conta definida. Em gastos de orçamento, mantém a moeda.
+- `lockAutoAccount()` a desliga no formulário aberto.
+
 ### Atalho do iOS
 
 `openShortcutExpense()` lê `?atalho=despesa&valor=&conta=&categoria=&descricao=` no `DOMContentLoaded` (depois do script `mf-auto-category`) e abre o formulário de gasto preenchido. **Nunca salva sozinho**: o usuário confirma.
 
 - Os parâmetros não são confiáveis: use só `.value` e `textContent`, nunca `innerHTML`. Eles são removidos da URL com `history.replaceState`, preservando os demais.
-- Conta (`shortcutAccount`): ignora acentos e maiúsculas; nome exato ou, se não houver, palavras inteiras do nome. Sem resultado único, nenhuma conta fica selecionada e salvar exige escolher uma.
+- Conta (`shortcutAccount`): ignora acentos e maiúsculas; nome exato ou, se não houver, palavras inteiras do nome. Sem resultado único, nenhuma conta fica selecionada e salvar exige escolher uma. Se o atalho **não** enviar a conta, vale a conta automática pela descrição, só na moeda do formulário.
 - Categoria (`shortcutCategory`): aceita o nome gravado ou o rótulo em espanhol. Se for válida, a categoria automática não a troca; se não, vale a padrão ou a sugerida pela descrição.
 - Valor (`shortcutAmount`): aceita `50000`, `50.000`, `1.234,56`, `1,234.56`, `12.5`, `.5` e símbolos de moeda.
   - Com ponto e vírgula, o último é o decimal; um mesmo separador repetido é milhar.
