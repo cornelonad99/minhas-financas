@@ -87,7 +87,8 @@ Outras chaves do `localStorage`:
 
 ### Gravação
 
-- `save()` grava `db` e chama `render()`.
+- `save()` grava `db`, chama `render()` e devolve `false` se faltar espaço; nesse caso, desfaz a mudança na memória. Só feche formulários e avise "Guardado" quando devolver `true`.
+- `normalizeDb()` completa e corrige os dados ao abrir, restaurar ou sincronizar. `syncDb()` recebe o que outra aba gravou, para uma não apagar os dados da outra. Não guarde referências a objetos de `db` entre ações.
 - Fluxos mais sensíveis montam um novo objeto, gravam e só então trocam `db` (ex.: `saveEntry`, `commitFixedData`). Prefira esse padrão: se faltar espaço, a memória não fica diferente do disco.
 - `monthlyClosings` deve ser sempre **substituído**, nunca alterado no lugar: `closingPeriod()` usa cache pela referência do objeto.
 
@@ -106,10 +107,12 @@ Outras chaves do `localStorage`:
 ### Orçamentos e gastos fixos
 
 - **Mensal**: soma gastos realizados com o `budgetId`; não soma outros gastos só por terem a mesma categoria. Vale do mês `from` em diante.
-- **Semanal** (`autoWeekly`): automático e em guaranis. Livre = receitas − gastos fixos − limites dos orçamentos mensais, distribuído pelas semanas. Só conta gastos variáveis (sem `fixedExpenseId` nem `budgetId`); o que sobra ou excede é redistribuído nas semanas seguintes.
+- **Semanal** (`autoWeekly`): automático e em guaranis. Livre = receitas − gastos fixos − limites dos orçamentos mensais, distribuído pelas semanas. Só conta gastos variáveis (sem `fixedExpenseId` nem `budgetId` de um orçamento vigente; se o orçamento foi excluído, o gasto volta a contar aqui); o que sobra ou excede é redistribuído nas semanas seguintes.
 - **Fixo**: só desconta do saldo ao confirmar o pagamento, que cria uma transação com a data de hoje.
   - Pode ser mensal ou único, com ou sem data, e dividido em 1 a 60 parcelas **dentro do mesmo vencimento**. A última parcela ajusta o arredondamento.
-  - O id do pagamento é `fixed:<id>:<vencimento>[:<n>]`.
+  - O id do pagamento é `fixed:<id>:<vencimento>[:<n>]`. O número da próxima parcela vem de `fixedMissing()`, não da contagem: pode haver lacunas.
+  - Sem data e de uma só vez é um único vencimento, mesmo pago em meses diferentes (`fixedPaid`).
+  - Mudar a data conserva as parcelas já pagas daquele vencimento. Não se pode escolher uma data já paga por completo.
   - Excluir o pagamento reabre o vencimento (`removeTransactionRestoringFixed`). Excluir o gasto fixo conserva os pagamentos.
   - O aviso no celular é um arquivo `.ics` compartilhado com o Calendário.
 

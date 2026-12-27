@@ -14,7 +14,13 @@ Argumento opcional: a função ou tela que mudou. $ARGUMENTS
    node .claude/skills/testar-app/scripts/teste.js /caminho/temporario/para/capturas
    ```
 
-   Ele usa Playwright com Chromium, sobe um servidor próprio e só usa dados fictícios. Se o Playwright não existir, avise; não adicione dependências ao repositório.
+   Rode também os casos raros, em que dados ou vínculos podiam se perder:
+
+   ```sh
+   node .claude/skills/testar-app/scripts/casos-raros.js
+   ```
+
+   Eles usam Playwright com Chromium, sobem um servidor próprio e só usam dados fictícios. Se o Playwright não existir, avise; não adicione dependências ao repositório.
 3. O teste básico não cobre tudo. Teste também, pela interface, o que mudou: caso normal, valores inválidos, cancelar, editar e excluir. Se a mudança tocar em cálculos, inclua PYG, BRL, USD, pendentes e fechamento mensal.
 4. Olhe as capturas geradas (claro e escuro) e procure textos cortados ou sobrepostos.
 5. Se algo falhar, veja se já falhava na versão anterior (`git show HEAD:index.html`).
