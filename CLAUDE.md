@@ -81,6 +81,7 @@ Datas são strings `AAAA-MM-DD`, comparadas como texto.
 Outras chaves do `localStorage`:
 
 - `minhas_financas_brl_pyg_v1`: cache da cotação.
+- `mf_apariencia`: modo claro/escuro escolhido (`auto`, `light` ou `dark`). Não vai na cópia de segurança.
 - `minhas_financas_v1_recovery`: cópia dos dados que não puderam ser lidos.
 - `minhas_financas_v1_before_restore`: cópia anterior a uma restauração.
 - `minhas_financas_v1_antes_limpieza`: cópia anterior à remoção de gastos fixos repetidos.
@@ -181,7 +182,7 @@ Navegação por `show(id)`; quase tudo é redesenhado por `render()`.
 
 ## Tema
 
-- `applyTheme()` usa sempre o visual `pierre`: escuro das 20h às 5h e claro no restante, pela hora do aparelho, não pela preferência do sistema.
+- `applyTheme()` usa sempre o visual `pierre`. O usuário escolhe em "Más opciones" → "Apariencia": `auto` (padrão: escuro das 20h às 5h e claro no restante, pela hora do aparelho, não pela preferência do sistema), `light` ou `dark`.
 - As regras base do `pierre` são escuras; o claro usa `html[data-skin="pierre"][data-theme="light"]`. Altere os dois.
 - Respeite `prefers-reduced-motion` e as áreas seguras do iPhone (`env(safe-area-inset-*)`).
 
